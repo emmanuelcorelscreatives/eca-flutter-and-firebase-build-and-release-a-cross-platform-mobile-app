@@ -1,0 +1,23 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 39: Integration tests
+Resource: integration-test-adaptation.txt
+Purpose: Connect the demonstration test to the existing app without guessing its schema or widget names.
+
+1. Add integration_test using: flutter pub add "dev:integration_test:{sdk: flutter}"
+2. Put the test at integration_test/journeys_test.dart. Initialize IntegrationTestWidgetsFlutterBinding before testing widgets.
+3. Initialize Firebase with this app's generated options. Before mounting the root app widget, connect FirebaseAuth.instance.useAuthEmulator(host, 9099) and FirebaseFirestore.instance.useFirestoreEmulator(host, 8080). Use 10.0.2.2 for an Android emulator accessing emulators on its host machine; use 127.0.0.1 for an Apple simulator. Use the configured ports if different.
+4. In firebase.json, check that the firestore rules entry names this app's existing rules file. Match the emulator project ID to the project ID in the app's Firebase options.
+5. Replace the example owner path users/{uid}/appointments/primary and title field with the app's real protected record path and all fields its rules require.
+6. Map the example ValueKey values emailField, passwordField, signInButton, titleField, saveButton, pendingStatus, and confirmedStatus to real widgets. The app's actual return path determines where to assert the edited title.
+7. Create one unique test account in the Authentication emulator. While signed in, seed one appointment through the app's Firestore client; sign out before mounting the root app widget.
+8. Drive the sign-in screen. Assert that the owned appointment appears.
+9. Drive an online edit. Assert the title on screen, then compare it with doc.get(const GetOptions(source: Source.server)).
+10. With the appointment loaded, await db.disableNetwork(). Drive an offline edit. Assert the app's pending status and a cached snapshot whose metadata.hasPendingWrites is true. Do not await server acknowledgement while offline.
+11. Await db.enableNetwork(), then await db.waitForPendingWrites().timeout(const Duration(seconds: 30)). Assert the server-read title and the app's confirmed status. Use bounded, condition-based waits for UI changes rather than fixed sleeps.
+12. In finally, restore networking. Delete only this run's fixture document as its owner, then delete its test account. Report cleanup errors.
+13. Start emulators: firebase emulators:start --only auth,firestore
+14. Identify target: flutter devices
+15. Run on the single selected target: flutter test integration_test/journeys_test.dart
+16. With multiple targets, append -d and the actual device ID reported by flutter devices.
+
+
+Verified course plan date: 2026-11-04

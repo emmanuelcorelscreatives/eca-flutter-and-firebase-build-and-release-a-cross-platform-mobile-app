@@ -1,0 +1,30 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 40: Crash diagnostics
+Resource: Safe diagnostic transformation test
+Purpose: Check that the approved summary does not reproduce synthetic private values from an exception.
+
+Create test/safe_diagnostics_test.dart:
+
+import 'package:flutter_test/flutter_test.dart';
+import '../lib/crash_diagnostics_demo.dart';
+
+void main() {
+  test('safe diagnostic excludes values in the original error', () {
+    final rawError = StateError(
+      'Rejected apt-private-017 for Mira Patel <mira@example.test>',
+    );
+    final summary = makeSafeDiagnostic(rawError).summary;
+
+    expect(summary, contains('appointment_save_failed'));
+    expect(summary, contains('appointment_edit_save'));
+    expect(summary, isNot(contains('apt-private-017')));
+    expect(summary, isNot(contains('Mira Patel')));
+    expect(summary, isNot(contains('mira@example.test')));
+  });
+}
+
+Run:
+flutter test test/safe_diagnostics_test.dart
+
+This checks the locally constructed summary, not the full contents of a delivered Crashlytics event.
+
+Verified course plan date: 2026-11-04

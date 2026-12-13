@@ -1,0 +1,286 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 24: Guided build: Cloud data and validation
+Resource: Cloud appointment build files
+Purpose: Copyable demonstration screen, appointment rules, and project wiring for the signed-in test app.
+
+Run at the existing Flutter project root:
+flutter pub add cloud_firestore firebase_storage image_picker
+flutterfire configure
+
+Keep the existing Firebase initialization and authentication gate. Mount CloudAppointmentDemo() only in that gate's signed-in branch. Put the Dart file below at lib/cloud_appointment_demo.dart. Use a Firebase test project with Firestore and a configured default Storage bucket. The Storage project must be on the Blaze plan. Ensure firebase.json points to the rules filenames used below. Merge the appointment matches with existing rules instead of discarding unrelated matches. Deploy to the intended test project with:
+firebase deploy --only firestore:rules,storage
+Then rebuild with flutter run.
+
+lib/cloud_appointment_demo.dart
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+class CloudAppointmentDemo extends StatefulWidget {
+  const CloudAppointmentDemo({super.key});
+
+  @override
+  State<CloudAppointmentDemo> createState() => _CloudAppointmentDemoState();
+}
+
+class _CloudAppointmentDemoState extends State<CloudAppointmentDemo> {
+  final title = TextEditingController(text: 'Boiler service');
+  final db = FirebaseFirestore.instance;
+  final picker = ImagePicker();
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> records = [];
+  String? selectedId;
+  XFile? selectedPhoto;
+  bool busy = false;
+  String message = '';
+
+  String get uid => FirebaseAuth.instance.currentUser?.uid ??
+      (throw StateError('Sign in before opening appointments.'));
+
+  String checkedTitle() {
+    final value = title.text.trim();
+    if (value.isEmpty || value.length > 80) {
+      throw FormatException('Enter a title of 1 to 80 characters.');
+    }
+    return value;
+  }
+
+  Future<void> load() async {
+    final result = await db.collection('appointments')
+        .where('ownerUid', isEqualTo: uid)
+        .get(const GetOptions(source: Source.server));
+    if (!mounted) return;
+    setState(() => records = result.docs);
+  }
+
+  String errorText(Object error) {
+    if (error is FirebaseException) return 'Firebase error: ${error.code}';
+    if (error is FormatException) return error.message;
+    if (error is StateError) return error.message;
+    return 'Could not confirm the operation. Check the test project.';
+  }
+
+  Future<void> runAction(Future<void> Function() action, String success) async {
+    if (busy) return;
+    setState(() { busy = true; message = ''; });
+    try {
+      await action();
+      await load();
+      if (mounted) setState(() => message = success);
+    } catch (error) {
+      if (mounted) setState(() => message = errorText(error));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> create() async {
+    final value = checkedTitle();
+    final ref = db.collection('appointments').doc();
+    await ref.set({
+      'ownerUid': uid,
+      'title': value,
+      'startsAt': Timestamp.fromDate(DateTime.utc(2027, 1, 12, 14)),
+      'revision': 0,
+      'attachmentPath': null,
+    });
+    selectedId = ref.id;
+    selectedPhoto = null;
+  }
+
+  Future<void> choosePhoto() async {
+    if (selectedId == null) {
+      setState(() => message = 'Select a saved appointment first.');
+      return;
+    }
+    final file = await picker.pickImage(source: ImageSource.gallery);
+    if (file == null) return;
+    if (!file.name.toLowerCase().endsWith('.jpg') &&
+        !file.name.toLowerCase().endsWith('.jpeg')) {
+      setState(() => message = 'Choose a JPEG ending in .jpg or .jpeg.');
+      return;
+    }
+    if (await file.length() > 2 * 1024 * 1024) {
+      setState(() => message = 'Choose a JPEG no larger than 2 MiB.');
+      return;
+    }
+    if (mounted) setState(() { selectedPhoto = file; message = file.name; });
+  }
+
+  Future<void> edit() async {
+    final id = selectedId;
+    if (id == null) throw StateError('Select an appointment first.');
+    final value = checkedTitle();
+    final userId = uid;
+    final doc = db.collection('appointments').doc(id);
+    final photo = selectedPhoto;
+    String? uploadedPath;
+    if (photo != null) {
+      // This read prevents an ordinary second upload. The transaction repeats
+      // the check in case the record changes between this read and the edit.
+      final current = await doc.get(const GetOptions(source: Source.server));
+      if (!current.exists || current.data()?['ownerUid'] != userId) {
+        throw StateError('Appointment is unavailable to this account.');
+      }
+      if (current.data()?['attachmentPath'] != null) {
+        throw StateError('This appointment already has a photo.');
+      }
+      final bytes = await photo.readAsBytes();
+      if (bytes.isEmpty || bytes.length > 2 * 1024 * 1024) {
+        throw FormatException('Choose a JPEG between 1 byte and 2 MiB.');
+      }
+      uploadedPath = 'appointments/$id/photo.jpg';
+      await FirebaseStorage.instance.ref(uploadedPath).putData(
+        bytes, SettableMetadata(contentType: 'image/jpeg'));
+    }
+    try {
+      await db.runTransaction((transaction) async {
+        final snapshot = await transaction.get(doc);
+        final data = snapshot.data();
+        if (data == null || data['ownerUid'] != userId) {
+          throw StateError('Appointment is unavailable to this account.');
+        }
+        if (uploadedPath != null && data['attachmentPath'] != null) {
+          throw StateError('This appointment already has a photo.');
+        }
+        final changes = <String, dynamic>{
+          'title': value,
+          'revision': (data['revision'] as int) + 1,
+        };
+        if (uploadedPath != null) changes['attachmentPath'] = uploadedPath;
+        transaction.update(doc, changes);
+      });
+    } catch (_) {
+      if (uploadedPath != null) {
+        throw StateError(
+          'Upload completed, but the attachment link was not confirmed. '
+          'Keep this appointment for review.');
+      }
+      rethrow;
+    }
+    selectedPhoto = null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) runAction(() async {}, 'Appointments refreshed from server.');
+    });
+  }
+
+  @override
+  void dispose() {
+    title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        TextField(controller: title,
+          decoration: const InputDecoration(labelText: 'Appointment title')),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: busy ? null : () => runAction(
+          create, 'New appointment confirmed by server refresh.'),
+          child: const Text('Save new')),
+        OutlinedButton(onPressed: busy ? null : choosePhoto,
+          child: const Text('Choose JPEG')),
+        FilledButton(onPressed: busy ? null : () => runAction(
+          edit, 'Edit confirmed by server refresh.'),
+          child: const Text('Save edit')),
+        TextButton(onPressed: busy ? null : () => runAction(
+          () async {}, 'Appointments refreshed from server.'),
+          child: const Text('Refresh')),
+        if (message.isNotEmpty) Text(message),
+        for (final record in records)
+          ListTile(
+            selected: selectedId == record.id,
+            title: Text(record.data()['title'] as String),
+            subtitle: Text('ID: ${record.id} · revision: '
+              '${record.data()['revision']} · photo: '
+              '${record.data()['attachmentPath'] == null ? 'none' : 'linked'}'),
+            onTap: busy ? null : () => setState(() {
+              selectedId = record.id;
+              title.text = record.data()['title'] as String;
+              selectedPhoto = null;
+              message = '';
+            }),
+          ),
+      ]),
+    );
+  }
+}
+
+firestore.rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /appointments/{appointmentId} {
+      function valid(data) {
+        return data.keys().hasAll([
+            'ownerUid', 'title', 'startsAt', 'revision', 'attachmentPath'
+          ])
+          && data.keys().hasOnly([
+            'ownerUid', 'title', 'startsAt', 'revision', 'attachmentPath'
+          ])
+          && data.ownerUid is string
+          && data.title is string
+          && data.title.size() > 0
+          && data.title.size() <= 80
+          && data.startsAt is timestamp
+          && data.revision is int
+          && data.revision >= 0
+          && (data.attachmentPath == null ||
+            data.attachmentPath ==
+              'appointments/' + appointmentId + '/photo.jpg');
+      }
+      allow create: if request.auth != null
+        && valid(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.revision == 0
+        && request.resource.data.attachmentPath == null;
+      allow get, list: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && valid(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.startsAt == resource.data.startsAt
+        && request.resource.data.revision == resource.data.revision + 1
+        && (resource.data.attachmentPath == null ||
+          request.resource.data.attachmentPath ==
+            resource.data.attachmentPath);
+      allow delete: if false;
+    }
+  }
+}
+
+storage.rules
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /appointments/{appointmentId}/photo.jpg {
+      function ownsAppointment() {
+        return request.auth != null
+          && firestore.get(
+            /databases/(default)/documents/appointments/$(appointmentId)
+          ).data.ownerUid == request.auth.uid;
+      }
+      allow get: if ownsAppointment();
+      allow list: if false;
+      allow create: if ownsAppointment()
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow update, delete: if false;
+    }
+  }
+}
+
+Demonstration input: sign in with a test account; leave the initial title as Boiler service and select Save new. Select its returned row; change the title to Boiler service — revised arrival and select Save edit. For the optional path, select the same row, choose an appropriate synthetic JPEG under 2 MiB, and select Save edit again. Compare the actual returned document ID and fields in Firestore with the actual Storage object. An uploaded object is not proof that its Firestore link was committed. This narrowly scoped example does not implement replacement or automatic cleanup of an unlinked object.
+
+Verified course plan date: 2026-11-04

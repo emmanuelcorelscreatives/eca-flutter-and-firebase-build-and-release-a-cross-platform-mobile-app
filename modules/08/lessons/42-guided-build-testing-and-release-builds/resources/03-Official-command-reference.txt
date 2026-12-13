@@ -1,0 +1,7 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 42: Guided build: Testing and release builds
+Resource: Official command reference
+Purpose: Provide documentation grounding for the Flutter test and platform-build commands.
+
+Flutter documents its analyze, test, devices, and version commands in the command-line reference. ([docs.flutter.dev](https://docs.flutter.dev/reference/flutter-cli?utm_source=openai)) Flutter documents running integration tests against an Android target separately from unit and widget tests. ([docs.flutter.dev](https://docs.flutter.dev/testing/integration-tests?utm_source=openai)) Its Android deployment guide documents release app bundles, signing, and bundle testing. ([docs.flutter.dev](https://docs.flutter.dev/deployment/android?gclsrc=aw.ds&utm_source=openai)) Its iOS deployment guide requires macOS and Xcode and describes the Runner target's identity and signing settings. ([docs.flutter.dev](https://docs.flutter.dev/deployment/ios?utm_source=openai)) The iOS build guidance identifies the archive and exported IPA locations. ([docs.flutter.dev](https://docs.flutter.dev/deployment/ios?source=post_page---------------------------&utm_source=openai))
+
+Verified course plan date: 2026-11-04

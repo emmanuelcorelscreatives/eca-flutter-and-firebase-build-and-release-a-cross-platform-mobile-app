@@ -1,0 +1,13 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 12: Guided build: Responsive navigation and state
+Resource: journey_decisions.txt
+Purpose: Short decision record to preserve beside the Flutter project.
+
+Screen journey: Sign in -> Appointments -> Appointment details -> Edit appointment. Save or Cancel returns to details; the details back arrow returns to the list.
+Entry: Continue with demo sets a local in-memory flag. It does not verify an identity.
+Records: One AppointmentStore owns committed example appointments. Restarting the app restores the examples.
+Routes: Details and edit receive an appointment id and the same store instance; they read the appointment by id.
+Draft: The editor's text controllers hold unsaved text. Cancel or back discards that draft. Save validates the title, updates the store, then closes the editor.
+Layout: The list uses one column below 650 logical pixels of available content width and two columns otherwise. Content widths are constrained; sign-in, details, and edit can scroll.
+
+
+Verified course plan date: 2026-11-04

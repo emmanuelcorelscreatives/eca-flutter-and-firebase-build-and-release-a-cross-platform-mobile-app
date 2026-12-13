@@ -1,0 +1,12 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 18: Guided build: Firebase identity and access
+Resource: Firebase documentation grounding
+Purpose: Backstage source record for the Firebase connection, authentication, Firestore access, and rules deployment steps.
+
+FlutterFire configuration and Firebase initialization: ([firebase.google.com](https://firebase.google.com/docs/flutter/setup?utm_source=openai))
+Flutter email/password authentication and sign-out: ([firebase.google.com](https://firebase.google.com/docs/auth/flutter/password-auth?utm_source=openai))
+Authentication state streams and console-created users: ([firebase.google.com](https://firebase.google.com/docs/auth/flutter/manage-users?utm_source=openai))
+Firestore Flutter package and database setup: ([firebase.google.com](https://firebase.google.com/docs/firestore/quickstart?utm_source=openai))
+Owner-based rules and the fact that rules do not filter queries: ([firebase.google.com](https://firebase.google.com/docs/firestore/security/rules-conditions?utm_source=openai))
+Rules-only deployment command: ([firebase.google.com](https://firebase.google.com/docs/rules/manage-deploy?utm_source=openai))
+
+Verified course plan date: 2026-11-04

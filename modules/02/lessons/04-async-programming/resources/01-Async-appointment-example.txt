@@ -1,0 +1,165 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 4: Async programming
+Resource: Async appointment example
+Purpose: Complete self-contained contents for lib/main.dart, with repeatable successful and failing future and stream sources.
+
+import 'package:flutter/material.dart';
+
+Future<List<String>> loadAppointments({bool fail = false}) async {
+  await Future.delayed(const Duration(seconds: 2));
+  if (fail) {
+    throw StateError('Sample load failed');
+  }
+  return ['Bike service', 'Annual check'];
+}
+
+Stream<List<String>> watchAppointments({bool fail = false}) async* {
+  await Future.delayed(const Duration(seconds: 2));
+  yield ['Bike service'];
+  await Future.delayed(const Duration(seconds: 3));
+  if (fail) {
+    throw StateError('Sample update failed');
+  }
+  yield ['Bike service', 'Annual check'];
+}
+
+void main() {
+  runApp(const MaterialApp(home: AsyncAppointments()));
+}
+
+class AsyncAppointments extends StatefulWidget {
+  const AsyncAppointments({super.key});
+
+  @override
+  State<AsyncAppointments> createState() => _AsyncAppointmentsState();
+}
+
+class _AsyncAppointmentsState extends State<AsyncAppointments> {
+  late Future<List<String>> _load;
+  late Stream<List<String>> _updates;
+
+  @override
+  void initState() {
+    super.initState();
+    _load = loadAppointments();
+    _updates = watchAppointments();
+  }
+
+  Widget _appointmentNames(List<String> items) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final item in items) Text(item)],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('One-time load'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _load = loadAppointments();
+                    });
+                  },
+                  child: const Text('Reload'),
+                ),
+                OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      _load = loadAppointments(fail: true);
+                    });
+                  },
+                  child: const Text('Fail load'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            FutureBuilder<List<String>>(
+              future: _load,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Text('Loading appointments...');
+                }
+                if (snapshot.hasError) {
+                  return const Text(
+                    'Could not load appointments. Try Reload.',
+                  );
+                }
+                final items = snapshot.data;
+                if (items == null) {
+                  return const Text('No result yet.');
+                }
+                return _appointmentNames(items);
+              },
+            ),
+            const SizedBox(height: 32),
+            const Text('Continuing updates'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _updates = watchAppointments();
+                    });
+                  },
+                  child: const Text('Restart updates'),
+                ),
+                OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      _updates = watchAppointments(fail: true);
+                    });
+                  },
+                  child: const Text('Fail updates'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            StreamBuilder<List<String>>(
+              stream: _updates,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Text('Waiting for first update...');
+                }
+                if (snapshot.hasError) {
+                  return const Text('Updates stopped. Try Restart updates.');
+                }
+                final items = snapshot.data;
+                if (items == null) {
+                  return const Text('Waiting for first update...');
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _appointmentNames(items),
+                    const SizedBox(height: 8),
+                    Text(
+                      snapshot.connectionState == ConnectionState.done
+                          ? 'Updates finished'
+                          : 'Listening for updates',
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

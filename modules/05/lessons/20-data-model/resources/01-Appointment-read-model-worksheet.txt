@@ -1,0 +1,35 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 20: Data model
+Resource: Appointment read-model worksheet
+Purpose: Record the document shape, sample-data checks, and screen queries chosen in the lesson.
+
+Collection: appointments
+Document path: appointments/{appointmentId}
+Document ID: opaque appointment identifier; use the same ID to address detail and edit reads.
+
+Required fields:
+ownerUid — string; signed-in owner's identifier; equality filter for private lists and field checked by owner-based rules.
+serviceName — string; list title and detail/edit value.
+startsAt — Firestore timestamp; required time filter and sort field.
+endsAt — Firestore timestamp; end of the displayed and editable interval.
+status — string; example values scheduled, completed, canceled.
+
+Optional fields:
+locationLabel — string; shown when present.
+notes — string; shown or prefilled when present.
+
+Synthetic documents for reasoning, not live database records:
+appointments/appt_a31: ownerUid=test-uid-a; serviceName=Heating check; startsAt=2026-11-05T15:00:00Z; endsAt=2026-11-05T16:00:00Z; status=scheduled; locationLabel=Front desk; notes absent.
+appointments/appt_a32: ownerUid=test-uid-a; serviceName=Filter replacement; startsAt=2026-11-01T10:00:00Z; endsAt=2026-11-01T11:00:00Z; status=completed; locationLabel=Unit 4; notes=Call on arrival.
+appointments/appt_b77: ownerUid=test-uid-b; serviceName=Inspection; startsAt=2026-11-06T09:00:00Z; endsAt=2026-11-06T10:00:00Z; status=scheduled; optional fields absent.
+appointments/appt_a33: ownerUid=test-uid-a; serviceName=Safety check; startsAt=2026-11-04T12:00:00Z; endsAt=2026-11-04T13:00:00Z; status=scheduled; optional fields absent.
+
+Fixed comparison input for the sample check: ownerUid=test-uid-a; cutoff=2026-11-04T12:00:00Z.
+Later-time list: ownerUid equals the signed-in identifier; startsAt >= cutoff; order by startsAt ascending; first page limit 20. Predicted sample IDs in order: appt_a33, appt_a31.
+Earlier-time list: ownerUid equals the signed-in identifier; startsAt < cutoff; order by startsAt descending; first page limit 20. Predicted sample ID: appt_a32.
+Detail and edit: use appointments/{appointmentId} for a direct, rule-protected document read. A known document ID does not grant access.
+Pagination: retain the same owner filter, time boundary, and ordering; continue after the last document snapshot of the preceding page.
+Composite index plan for the two list shapes: appointments with ownerUid equality and startsAt ascending; appointments with ownerUid equality and startsAt descending.
+
+Check your own brief: Is there exactly one owner? Does every appointment have both timestamps? Which status values do your screens actually use? Does the list include canceled appointments or filter them explicitly? Do your screens search or sort by any other field? Revise the shape and index plan if those answers differ.
+
+Verified course plan date: 2026-11-04

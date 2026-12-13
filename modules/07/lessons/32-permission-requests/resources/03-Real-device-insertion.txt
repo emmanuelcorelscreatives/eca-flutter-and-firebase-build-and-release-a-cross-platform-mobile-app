@@ -1,0 +1,22 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 32: Permission requests
+Resource: Real-device insertion
+Purpose: Connects the card to the existing appointment detail screen without gating appointment actions.
+
+In the existing Firebase-configured app, import package:firebase_messaging/firebase_messaging.dart and the card file. Place this widget below appointment information, outside any condition that controls list, detail, or edit access:
+
+AppointmentPermissionCard(
+  request: () async {
+    final settings =
+        await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+      provisional: false,
+    );
+    return settings.authorizationStatus;
+  },
+),
+
+From the project root, install the dependency with flutter pub add firebase_messaging, then run the normal app with flutter run. Use an already configured Firebase project and test device for this path. The separate preview uses a supplied result and does not request operating-system permission. ([firebase.google.com](https://firebase.google.com/docs/cloud-messaging/flutter/receive-messages?utm_source=openai))
+
+Verified course plan date: 2026-11-04

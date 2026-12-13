@@ -1,0 +1,57 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 35: Data minimization
+Resource: Data inventory worksheet
+Purpose: A copyable working document for recording necessary fields, retention decisions, and account-removal work without claiming unfinished behavior is implemented.
+
+# Data inventory
+Working example — check every field, location, and behavior against the app. Replace example field names with the names in your build. Do not put real account or appointment details in this worksheet.
+
+| Field or data | Location | Why needed | Required or optional | Checked against build? |
+| --- | --- | --- | --- | --- |
+| Email | Authentication account | Email sign-in and recovery | Required for email sign-in | Still to check |
+| User ID | Authentication account | Identify account | Required | Still to check |
+| Owner ID, if stored | Appointment document | Associate appointment with its owner | Check model | Still to check |
+| Service label | Appointment document | Identify the appointment | Check model | Still to check |
+| Start time | Appointment document | Place appointment in schedule | Check model | Still to check |
+| Status | Appointment document | Show appointment state | Check model | Still to check |
+| Optional note | Appointment document, if used | Write the actual purpose or remove field | Optional | Still to check |
+| Optional attachment file | File storage, if enabled | Write the actual purpose | Optional | Still to check |
+| Attachment reference | Appointment document, if used | Locate optional file | Optional | Still to check |
+| Notification preference | Local setting or backend record: identify which | Record communication choice | Check implementation | Still to check |
+| Device registration | Backend record, only if saved | Address a push message | Conditional | Still to check |
+| Other data discovered in the build | Exact location | Actual purpose | Check | Still to check |
+
+Check whether private fields are copied into notification payloads, logs, or other records. Remove a field you cannot justify, or record its real purpose. A saved device registration, when used, is distinct from a notification preference. ([firebase.google.com](https://firebase.google.com/docs/cloud-messaging/manage-tokens?utm_source=openai))
+
+## Retention decisions
+| Data or location | Proposed rule or question | Implementation and test status |
+| --- | --- | --- |
+| Appointment records | Keep while needed for account history; define and implement removal | Decision to implement and test |
+| Optional files | Check removal with appointment or account | Decision to implement and test |
+| Saved preferences | Include backend copy in account removal, if stored | Check actual behavior |
+| Device registration | Check opt-out, account removal, and inactive registrations, if stored | Check actual behavior |
+| Device cache | Test account switching and removal, including offline | Check actual behavior |
+| Web cache, if web is a target | Check persistence setting and shared-device behavior | Check actual behavior |
+| Backups and any additional stores | Identify locations and actual retention behavior | Still to check |
+
+Cloud Firestore can cache data for offline use. Android and Apple persistence is enabled by default; web persistence has a different default. Do not treat sign-out as evidence that the device cache was erased. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/enable-offline?utm_source=openai))
+
+## Account deletion
+Implemented behavior observed in this build: [write only what was checked]
+
+Unfinished behavior: [list each uncovered store or step]
+
+Intended outcome to implement and verify: remove account-linked appointment records, optional files, backend preferences, app-managed device registrations, and other inventoried data; remove the Authentication account; detect and finish failed steps rather than reporting success prematurely.
+
+Authentication deletion is a separate operation; it should not stand in for an app-data deletion process. Firebase offers a configurable Delete User Data extension for specified Firestore and Storage locations, but coverage depends on its configuration. Deleting a Firestore parent document does not automatically delete its subcollection documents. ([firebase.google.com](https://firebase.google.com/docs/auth/flutter/manage-users?hl=en&utm_source=openai))
+
+## Verification after implementation
+- [ ] Use a synthetic account and record the inventoried locations before removal.
+- [ ] Check account-linked appointment records and any subcollections afterward.
+- [ ] Check optional files and their references afterward.
+- [ ] Check backend preferences and device registrations, if present.
+- [ ] Check whether the removed account can still sign in.
+- [ ] Check a previously used device offline for private appointment visibility.
+- [ ] Record failed steps and confirm they are not reported as completed.
+- [ ] Update each field name, retention statement, and deletion status to match the observed build.
+
+Verified course plan date: 2026-11-04

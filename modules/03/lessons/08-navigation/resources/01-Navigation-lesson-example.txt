@@ -1,0 +1,148 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 8: Navigation
+Resource: Navigation lesson example
+Purpose: Complete replacement for lib/main.dart in an existing runnable Flutter project.
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const AppointmentApp());
+}
+
+class AppointmentApp extends StatelessWidget {
+  const AppointmentApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      title: 'Service appointments',
+      home: SignInScreen(),
+    );
+  }
+}
+
+class AppRoutes {
+  static MaterialPageRoute<void> signIn() => MaterialPageRoute<void>(
+        builder: (_) => const SignInScreen(),
+      );
+
+  static MaterialPageRoute<void> appointments() => MaterialPageRoute<void>(
+        builder: (_) => const AppointmentListScreen(),
+      );
+
+  static MaterialPageRoute<void> detail() => MaterialPageRoute<void>(
+        builder: (_) => const AppointmentDetailScreen(),
+      );
+
+  static MaterialPageRoute<void> edit() => MaterialPageRoute<void>(
+        builder: (_) => const AppointmentEditScreen(),
+      );
+}
+
+class SignInScreen extends StatelessWidget {
+  const SignInScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sign in')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Navigation preview: no account required.'),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                AppRoutes.appointments(),
+              ),
+              child: const Text('Continue to appointments'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Bike tune-up'),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => Navigator.push(context, AppRoutes.detail()),
+              child: const Text('View appointment'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                AppRoutes.signIn(),
+              ),
+              child: const Text('Return to sign-in'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentDetailScreen extends StatelessWidget {
+  const AppointmentDetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointment detail')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Bike tune-up'),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => Navigator.push(context, AppRoutes.edit()),
+              child: const Text('Edit appointment'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentEditScreen extends StatelessWidget {
+  const AppointmentEditScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit appointment')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Editing is a placeholder in this navigation example.'),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close edit'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

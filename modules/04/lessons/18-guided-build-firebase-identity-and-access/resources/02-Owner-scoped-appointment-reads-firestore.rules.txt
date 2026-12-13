@@ -1,0 +1,16 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 18: Guided build: Firebase identity and access
+Resource: Owner-scoped appointment reads — firestore.rules
+Purpose: Complete rules file for this read-only integration build; use with the default Firestore database and matching record path.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/appointments/{appointmentId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+  }
+}
+
+
+Verified course plan date: 2026-11-04

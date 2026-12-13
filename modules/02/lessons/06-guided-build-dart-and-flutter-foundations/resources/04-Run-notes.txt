@@ -1,0 +1,17 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 6: Guided build: Dart and Flutter foundations
+Resource: Run notes
+Purpose: Recreate the project and run the same local-data screen.
+
+From the parent folder:
+flutter create service_appointments --empty
+cd service_appointments
+
+Place the three supplied files in lib/, then run from the project root:
+dart format lib
+flutter analyze
+flutter devices
+flutter run -d DEVICE_ID
+
+Replace DEVICE_ID with an actual identifier printed by flutter devices. If Chrome is your prepared target, use flutter run -d chrome instead. Keep pubspec.yaml and the full service_appointments project alongside the three supplied source files.
+
+Verified course plan date: 2026-11-04

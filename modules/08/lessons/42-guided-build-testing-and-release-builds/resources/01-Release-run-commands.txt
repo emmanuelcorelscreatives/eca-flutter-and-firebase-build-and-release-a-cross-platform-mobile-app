@@ -1,0 +1,40 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 42: Guided build: Testing and release builds
+Resource: Release run commands
+Purpose: Run the demonstrated checks and builds while preserving their output and exit status.
+
+Run from the Flutter project root in Bash. Do not proceed to a release build after a required failed check or an unexplained source change.
+
+mkdir -p ../release-evidence
+flutter pub get
+git status --short
+git rev-parse HEAD
+grep '^version:' pubspec.yaml
+flutter --version
+set -o pipefail
+flutter analyze 2>&1 | tee ../release-evidence/analyze.txt
+echo $?
+flutter test test 2>&1 | tee ../release-evidence/unit-widget.txt
+echo $?
+flutter devices
+DEVICE_ID="replace-with-the-actual-Android-device-ID"
+flutter test integration_test -d "$DEVICE_ID" 2>&1 | tee ../release-evidence/integration-android.txt
+echo $?
+git status --short
+git rev-parse HEAD
+flutter build appbundle --release 2>&1 | tee ../release-evidence/android-build.txt
+echo $?
+ls -lh build/app/outputs/bundle/release/
+shasum -a 256 ACTUAL_BUNDLE_PATH
+
+On a Mac with the required Xcode and signing setup:
+flutter doctor
+open ios/Runner.xcworkspace
+flutter build ipa --release 2>&1 | tee ../release-evidence/ios-build.txt
+echo $?
+ls -lh build/ios/ipa/
+ls -lh build/ios/archive/
+shasum -a 256 ACTUAL_IPA_PATH
+
+Replace each artifact-path placeholder with a path from the real directory listing. Run each echo $? immediately after its corresponding piped command. On Windows, use the terminal’s equivalent of tee, exit-status capture, and file hashing. On Linux, sha256sum can hash the bundle.
+
+Verified course plan date: 2026-11-04

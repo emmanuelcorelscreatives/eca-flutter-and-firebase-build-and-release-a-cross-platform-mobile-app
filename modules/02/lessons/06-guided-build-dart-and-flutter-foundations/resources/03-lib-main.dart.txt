@@ -1,0 +1,98 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 6: Guided build: Dart and Flutter foundations
+Resource: lib/main.dart
+Purpose: Runnable app shell and reusable appointment-list widgets.
+
+import 'package:flutter/material.dart';
+
+import 'appointment.dart';
+import 'sample_appointments.dart';
+
+void main() {
+  runApp(const ServiceAppointmentsApp());
+}
+
+class ServiceAppointmentsApp extends StatelessWidget {
+  const ServiceAppointmentsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Service appointments',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        useMaterial3: true,
+      ),
+      home: AppointmentListScreen(appointments: sampleAppointments),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({required this.appointments, super.key});
+
+  final List<Appointment> appointments;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: AppointmentList(appointments: appointments),
+    );
+  }
+}
+
+class AppointmentList extends StatelessWidget {
+  const AppointmentList({required this.appointments, super.key});
+
+  final List<Appointment> appointments;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(12),
+      itemCount: appointments.length,
+      itemBuilder: (context, index) {
+        return AppointmentCard(appointment: appointments[index]);
+      },
+    );
+  }
+}
+
+class AppointmentCard extends StatelessWidget {
+  const AppointmentCard({required this.appointment, super.key});
+
+  final Appointment appointment;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = MaterialLocalizations.of(context);
+    final date = localizations.formatMediumDate(appointment.scheduledAt);
+    final time = localizations.formatTimeOfDay(
+      TimeOfDay.fromDateTime(appointment.scheduledAt),
+    );
+    final note = appointment.note;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              appointment.service,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(appointment.customer),
+            Text('$date • $time'),
+            Text(appointment.address),
+            if (note != null && note.isNotEmpty) Text('Notes: $note'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

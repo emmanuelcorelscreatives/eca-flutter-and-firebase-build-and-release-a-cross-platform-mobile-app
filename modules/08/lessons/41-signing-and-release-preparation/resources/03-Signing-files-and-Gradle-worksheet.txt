@@ -1,0 +1,80 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 41: Signing and release preparation
+Resource: Signing files and Gradle worksheet
+Purpose: Supply safe templates for Android signing references and the Kotlin Gradle release configuration without containing real passwords.
+
+FILE: android/key.properties.example
+
+storePassword=REPLACE_WITH_LOCAL_SECRET
+keyPassword=REPLACE_WITH_LOCAL_SECRET
+keyAlias=upload
+storeFile=C:\\Users\\EmmanuelCorels\\.android\\service-appointments-upload.jks
+
+Create a separate local file named "android/key.properties" with the secured real values. Do not commit the real file.
+
+ROOT .gitignore ENTRIES
+
+android/key.properties
+*.jks
+*.keystore
+
+KOTLIN GRADLE SIGNING CONFIGURATION
+
+Add before the "plugins" or "android" configuration as required by the existing file structure:
+
+import java.io.FileInputStream
+import java.util.Properties
+
+After the "plugins" block and before "android":
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+Inside "android":
+
+namespace = "app.serviceappointments.mobile"
+
+defaultConfig {
+    applicationId = "app.serviceappointments.mobile"
+    versionCode = flutter.versionCode
+    versionName = flutter.versionName
+}
+
+signingConfigs {
+    create("release") {
+        keyAlias = keystoreProperties.getProperty("keyAlias")
+        keyPassword = keystoreProperties.getProperty("keyPassword")
+        storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+        storePassword = keystoreProperties.getProperty("storePassword")
+    }
+}
+
+buildTypes {
+    release {
+        signingConfig = signingConfigs.getByName("release")
+    }
+}
+
+MAIN ACTIVITY ALIGNMENT
+
+File path:
+android/app/src/main/kotlin/app/serviceappointments/mobile/MainActivity.kt
+
+First line:
+package app.serviceappointments.mobile
+
+MANIFEST VALUES
+
+File path:
+android/app/src/main/AndroidManifest.xml
+
+Application label:
+android:label="Service Appointments"
+
+Required network permission for the Firebase-backed app:
+<uses-permission android:name="android.permission.INTERNET"/>
+
+
+Verified course plan date: 2026-11-04

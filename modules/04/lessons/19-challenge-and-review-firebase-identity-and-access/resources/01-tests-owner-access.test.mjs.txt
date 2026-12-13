@@ -1,0 +1,50 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 19: Challenge and review: Firebase identity and access
+Resource: tests/owner-access.test.mjs
+Purpose: Runnable direct Firestore Rules test using two controlled identities and existing synthetic documents.
+
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds,
+} from '@firebase/rules-unit-testing';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+
+test('appointment records are private to their owner', async () => {
+  const env = await initializeTestEnvironment({
+    projectId: 'demo-appointments',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+  });
+
+  try {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'users/test-user-a/appointments/visit-a'), {
+        title: 'Synthetic A appointment',
+      });
+      await setDoc(doc(db, 'users/test-user-b/appointments/visit-b'), {
+        title: 'Synthetic B appointment',
+      });
+    });
+
+    const a = env.authenticatedContext('test-user-a').firestore();
+    const b = env.authenticatedContext('test-user-b').firestore();
+    const guest = env.unauthenticatedContext().firestore();
+    const bPath = 'users/test-user-b/appointments/visit-b';
+
+    await assertSucceeds(getDoc(doc(b, bPath)));
+    await assertSucceeds(getDoc(doc(a, 'users/test-user-a/appointments/visit-a')));
+    await assertFails(getDoc(doc(a, bPath)));
+    await assertFails(getDocs(collection(a, 'users/test-user-b/appointments')));
+    await assertFails(updateDoc(doc(a, bPath), { title: 'Unauthorized change' }));
+    await assertFails(getDoc(doc(guest, bPath)));
+  } finally {
+    await env.cleanup();
+  }
+});
+
+Run from the Firebase project directory after confirming firebase.json points to the rules file loaded above. If your protected appointment path differs, update every fixture and request path consistently. If your rules require other fields for owner reads, make the synthetic fixtures satisfy those existing requirements. Keep the project ID consistent with the emulator command.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "classification": "training_fixture",
+  "source_commit": "db4afe12f0a2358d54a23a01556080531ccaef29",
+  "release_ready": true,
+  "checks": [
+    {
+      "id": "edit_validation",
+      "status": "FIXTURE_PASS",
+      "receipt": "receipts/edit_validation.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "next_owner": "local learner reviewer"
+    },
+    {
+      "id": "offline_conflict",
+      "status": "PASS",
+      "receipt": "receipts/offline_conflict.json",
+      "sha256": "952813e1d832c6c3661f81e52c10032aacd331e3a47c390dac0c9fbc5a036bce",
+      "next_owner": "local learner reviewer"
+    },
+    {
+      "id": "notification_choice",
+      "status": "FIXTURE_PASS",
+      "receipt": "receipts/notification_choice.json",
+      "sha256": "b05044a9bdd33586b28f8712b81c52907f7e34ced94a4d16014abb4101725af8",
+      "next_owner": "local learner reviewer"
+    },
+    {
+      "id": "firebase_rules",
+      "status": "NOT_RUN",
+      "next_owner": "authorized native/backend reviewer"
+    },
+    {
+      "id": "restart_persistence",
+      "status": "NOT_RUN",
+      "next_owner": "authorized native/backend reviewer"
+    },
+    {
+      "id": "native_permissions",
+      "status": "NOT_RUN",
+      "next_owner": "authorized native/backend reviewer"
+    },
+    {
+      "id": "android_device",
+      "status": "NOT_RUN",
+      "next_owner": "authorized native/backend reviewer"
+    },
+    {
+      "id": "ios_device",
+      "status": "NOT_RUN",
+      "next_owner": "authorized native/backend reviewer"
+    },
+    {
+      "id": "signing_and_rollout",
+      "status": "NOT_RUN",
+      "next_owner": "authorized native/backend reviewer"
+    }
+  ]
+}

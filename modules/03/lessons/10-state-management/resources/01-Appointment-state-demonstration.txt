@@ -1,0 +1,176 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 10: State management
+Resource: Appointment state demonstration
+Purpose: Complete `lib/main.dart` for the local-state example.
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(const AppointmentApp());
+
+class Appointment {
+  const Appointment({
+    required this.id,
+    required this.title,
+    required this.when,
+  });
+
+  final String id;
+  final String title;
+  final String when;
+}
+
+class AppointmentStore extends ChangeNotifier {
+  final List<Appointment> _appointments = [
+    const Appointment(id: 'a1', title: 'Boiler inspection', when: 'Tue 10:00'),
+    const Appointment(id: 'a2', title: 'Window repair', when: 'Wed 14:00'),
+  ];
+
+  List<Appointment> get appointments =>
+      List<Appointment>.unmodifiable(_appointments);
+
+  Appointment appointment(String id) =>
+      _appointments.firstWhere((item) => item.id == id);
+
+  void rename(String id, String title) {
+    final index = _appointments.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+
+    final current = _appointments[index];
+    if (current.title == title) return;
+
+    _appointments[index] = Appointment(
+      id: current.id,
+      title: title,
+      when: current.when,
+    );
+    notifyListeners();
+  }
+}
+
+class AppointmentApp extends StatefulWidget {
+  const AppointmentApp({super.key});
+
+  @override
+  State<AppointmentApp> createState() => _AppointmentAppState();
+}
+
+class _AppointmentAppState extends State<AppointmentApp> {
+  final AppointmentStore _store = AppointmentStore();
+
+  @override
+  void dispose() {
+    _store.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Appointments',
+      home: AppointmentListScreen(store: _store),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key, required this.store});
+
+  final AppointmentStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: ListenableBuilder(
+        listenable: store,
+        builder: (context, child) {
+          final appointments = store.appointments;
+          return ListView.builder(
+            itemCount: appointments.length,
+            itemBuilder: (context, index) {
+              final appointment = appointments[index];
+              return ListTile(
+                title: Text(appointment.title),
+                subtitle: Text(appointment.when),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => AppointmentEditScreen(
+                        store: store,
+                        id: appointment.id,
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class AppointmentEditScreen extends StatefulWidget {
+  const AppointmentEditScreen({
+    super.key,
+    required this.store,
+    required this.id,
+  });
+
+  final AppointmentStore store;
+  final String id;
+
+  @override
+  State<AppointmentEditScreen> createState() =>
+      _AppointmentEditScreenState();
+}
+
+class _AppointmentEditScreenState extends State<AppointmentEditScreen> {
+  late final TextEditingController _titleController;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(
+      text: widget.store.appointment(widget.id).title,
+    );
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit appointment')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _titleController,
+              decoration: const InputDecoration(labelText: 'Title'),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                final title = _titleController.text.trim();
+                if (title.isEmpty) return;
+                widget.store.rename(widget.id, title);
+                Navigator.of(context).pop();
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,12 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 40: Crash diagnostics
+Resource: Implementation references
+Purpose: Source grounding for the diagnostic workflow and its limits.
+
+Flutter documents separate handling for framework errors through FlutterError.onError and errors outside framework callbacks through PlatformDispatcher.instance.onError. ([docs.flutter.dev](https://docs.flutter.dev/testing/errors?utm_source=openai))
+Firebase’s Flutter setup calls for adding firebase_crashlytics, rerunning flutterfire configure, and rebuilding; its dashboard is where a received test report is inspected. ([firebase.google.com](https://firebase.google.com/docs/crashlytics/flutter/get-started?utm_source=openai))
+Firebase documents recordError for caught non-fatal exceptions and notes that non-fatal Flutter reports are sent with a subsequent fatal report or app restart. ([firebase.google.com](https://firebase.google.com/docs/crashlytics/flutter/customize-crash-reports?hl=en&utm_source=openai))
+Firebase documents additional report fields, custom logs, identifiers, and optional Analytics breadcrumbs; inspect these rather than assuming the approved custom values are the entire report. ([firebase.google.com](https://firebase.google.com/docs/crashlytics/flutter/customize-crash-reports?hl=en&utm_source=openai))
+Firebase lists installation identifiers, app and device details, and exception messages among information Crashlytics collects. ([firebase.google.com](https://firebase.google.com/support/privacy?utm_source=openai))
+The firebase_crashlytics Flutter package lists Android, iOS, and macOS platforms, not web. ([pub.dev](https://pub.dev/packages/firebase_crashlytics?utm_source=openai))
+
+Verified course plan date: 2026-11-04

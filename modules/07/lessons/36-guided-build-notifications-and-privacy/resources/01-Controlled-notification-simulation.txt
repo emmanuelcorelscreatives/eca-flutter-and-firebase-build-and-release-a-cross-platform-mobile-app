@@ -1,0 +1,231 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 36: Guided build: Notifications and privacy
+Resource: Controlled notification simulation
+Purpose: Complete Flutter screen for a permission-aware, account-scoped, explicitly simulated notification journey.
+
+Save as lib/notification_demo.dart in the existing Firebase-enabled Flutter app. Install dependencies with: flutter pub add firebase_messaging shared_preferences
+
+Open this page from authenticated communication settings with NotificationDemoPage(accountUid: FirebaseAuth.instance.currentUser!.uid). Register or substitute the app's existing protected appointment-list and sign-in route names for /appointments and /sign-in. Retain the protected list's existing authentication guard. If the app already persists this preference, replace the example's SharedPreferencesAsync reads and writes with that existing setting rather than keeping two copies. Run on a configured Android or iOS target; the preview is an in-app simulation, not a device push.
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class NotificationDemoPage extends StatefulWidget {
+  const NotificationDemoPage({super.key, required this.accountUid});
+
+  final String accountUid;
+
+  @override
+  State<NotificationDemoPage> createState() => _NotificationDemoPageState();
+}
+
+class _NotificationDemoPageState extends State<NotificationDemoPage> {
+  final SharedPreferencesAsync _preferences = SharedPreferencesAsync();
+  bool _ready = false;
+  bool _busy = false;
+  bool _enabled = false;
+  bool _preview = false;
+  String _status = 'Loading preference…';
+
+  String get _key => 'appointment_alerts_${widget.accountUid}';
+  bool get _sameAccount =>
+      FirebaseAuth.instance.currentUser?.uid == widget.accountUid;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final saved = await _preferences.getBool(_key) ?? false;
+      if (!mounted) return;
+      setState(() {
+        _enabled = saved;
+        _status = saved ? 'App preference on.' : 'App preference off.';
+        _ready = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = 'Could not load the preference.';
+      });
+    }
+  }
+
+  Future<void> _setPreference(bool value) async {
+    if (_busy || !_ready || !_sameAccount) return;
+    setState(() => _busy = true);
+    try {
+      await _preferences.setBool(_key, value);
+      if (!mounted) return;
+      setState(() {
+        _enabled = value;
+        _preview = false;
+        _status = value ? 'App preference on.' : 'App preference off.';
+      });
+      if (value) {
+        final settings =
+            await FirebaseMessaging.instance.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+          provisional: false,
+        );
+        if (!mounted) return;
+        setState(() {
+          _status = 'App preference on; device permission: '
+              '${settings.authorizationStatus.name}.';
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _preview = false;
+        _status = 'Could not save the choice or read permission.';
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _simulate() async {
+    if (_busy || !_ready || !kDebugMode) return;
+    setState(() => _busy = true);
+    try {
+      if (!_sameAccount) {
+        setState(() {
+          _preview = false;
+          _status = 'Account changed; sign in again.';
+        });
+        return;
+      }
+      final saved = await _preferences.getBool(_key) ?? false;
+      if (!mounted) return;
+      if (!saved) {
+        setState(() {
+          _enabled = false;
+          _preview = false;
+          _status = 'Preference off; no preview created.';
+        });
+        return;
+      }
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
+      if (!mounted) return;
+      if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+        setState(() {
+          _preview = false;
+          _status = 'Device permission: '
+              '${settings.authorizationStatus.name}; no preview created.';
+        });
+        return;
+      }
+      setState(() {
+        _preview = true;
+        _status = 'SIMULATED: in-app preview only; no push sent.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _preview = false;
+        _status = 'Could not check preference or permission; no preview.';
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openSimulatedMessage() async {
+    if (_busy || !_preview) return;
+    setState(() => _busy = true);
+    try {
+      if (!_sameAccount) {
+        if (!mounted) return;
+        setState(() => _preview = false);
+        Navigator.of(context).pushNamed('/sign-in');
+        return;
+      }
+      final saved = await _preferences.getBool(_key) ?? false;
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
+      if (!mounted) return;
+      if (!saved ||
+          settings.authorizationStatus != AuthorizationStatus.authorized) {
+        setState(() {
+          _preview = false;
+          _status = 'Choice or permission changed; preview closed.';
+        });
+        return;
+      }
+      if (!_sameAccount) {
+        setState(() => _preview = false);
+        Navigator.of(context).pushNamed('/sign-in');
+        return;
+      }
+      setState(() => _preview = false);
+      Navigator.of(context).pushNamed('/appointments');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _preview = false;
+        _status = 'Could not check access; preview closed.';
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointment updates')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          SwitchListTile(
+            title: const Text('Appointment updates'),
+            subtitle: const Text('Optional alerts; appointments remain available.'),
+            value: _enabled,
+            onChanged: _ready && !_busy ? _setPreference : null,
+          ),
+          const SizedBox(height: 12),
+          Text(_status),
+          const SizedBox(height: 16),
+          if (kDebugMode)
+            ElevatedButton(
+              onPressed: _ready && !_busy ? _simulate : null,
+              child: const Text('Simulate appointment update'),
+            ),
+          if (kDebugMode && _preview) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('SIMULATED — no push sent'),
+                    const SizedBox(height: 8),
+                    const Text('You have an appointment update. '
+                        'Open the app to view it.'),
+                    TextButton(
+                      onPressed: _busy ? null : _openSimulatedMessage,
+                      child: const Text('Open simulated message'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

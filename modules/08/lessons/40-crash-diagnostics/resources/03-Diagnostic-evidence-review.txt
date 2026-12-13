@@ -1,0 +1,18 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 40: Crash diagnostics
+Resource: Diagnostic evidence review
+Purpose: Preserve only reviewed, useful evidence and state the limits of the observation.
+
+Test action and device: __________
+App version and platform shown by the actual event: __________
+Event arrived in Crashlytics? Yes / No / Not checked
+Approved failure code observed: __________
+Approved operation and kind observed: __________
+Relevant reviewed code frame: __________
+Exception message, stack paths, keys, logs, and breadcrumbs reviewed for private values? __________
+Fields removed or masked in the copy being shared: __________
+What this event establishes: __________
+What this event does not establish: __________
+
+Do not copy an entire event or screen into a ticket before reviewing every included field. Masking a shared copy does not remove data already stored in the diagnostic service.
+
+Verified course plan date: 2026-11-04

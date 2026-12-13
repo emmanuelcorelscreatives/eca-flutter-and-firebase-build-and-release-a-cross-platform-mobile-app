@@ -1,0 +1,218 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 14: Authentication
+Resource: Firebase authentication integration reference
+Purpose: Provide a complete sign-in and password-recovery screen plus the exact initialization and sign-out changes to adapt to the existing appointment app.
+
+Use the Firebase training project and your existing Flutter app. In the Firebase console, enable Authentication > Sign-in method > Email/Password and create a test user under Authentication > Users. Use a mailbox you control if you intend to test password recovery. Never put its password in source code.
+
+At the Flutter project root:
+flutter pub add firebase_core firebase_auth
+
+If FlutterFire is not installed, follow Firebase's Flutter setup to install and sign in to the Firebase CLI, then run:
+dart pub global activate flutterfire_cli
+flutterfire configure
+flutter run
+
+Choose your actual training project and supported platforms during configuration. The generated file is lib/firebase_options.dart.
+
+In lib/main.dart, keep your existing app and initialize Firebase before runApp:
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const MyApp()); // Keep your existing root widget name.
+}
+
+The following screen uses /appointments as the existing appointment-list route. Substitute your real route name if necessary. Save as lib/auth/sign_in_screen.dart:
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+class SignInScreen extends StatefulWidget {
+  const SignInScreen({super.key});
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _recovery = false;
+  bool _busy = false;
+  String? _message;
+
+  String? _validateEmail(String? value) {
+    final email = (value ?? '').trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    if ((value ?? '').isEmpty) return 'Enter your password.';
+    return null;
+  }
+
+  String _errorMessage(FirebaseAuthException error) {
+    switch (error.code) {
+      case 'too-many-requests':
+        return 'Too many attempts. Wait a while before trying again.';
+      case 'network-request-failed':
+        return 'Check your connection and try again.';
+      default:
+        return _recovery
+            ? 'Could not request a reset right now. Please try again.'
+            : 'Check the email and password, then try again.';
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+
+    try {
+      final email = _email.text.trim();
+      if (_recovery) {
+        await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+        if (!mounted) return;
+        setState(() {
+          _message =
+              'If an account uses that address, check its inbox for a reset link.';
+        });
+      } else {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: _password.text,
+        );
+        if (!mounted) return;
+        _password.clear();
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          '/appointments',
+          (_) => false,
+        );
+      }
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _message = _errorMessage(error));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _message = 'Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(_recovery ? 'Reset password' : 'Sign in')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormField(
+                    controller: _email,
+                    decoration: const InputDecoration(labelText: 'Email'),
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    validator: _validateEmail,
+                  ),
+                  if (!_recovery)
+                    TextFormField(
+                      controller: _password,
+                      decoration: const InputDecoration(labelText: 'Password'),
+                      obscureText: true,
+                      autofillHints: const [AutofillHints.password],
+                      validator: _validatePassword,
+                    ),
+                  const SizedBox(height: 16),
+                  if (_message != null) ...[
+                    Text(_message!),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_busy) const Center(child: CircularProgressIndicator()),
+                  FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: Text(_recovery ? 'Send reset email' : 'Sign in'),
+                  ),
+                  TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () {
+                            _password.clear();
+                            setState(() {
+                              _recovery = !_recovery;
+                              _message = null;
+                            });
+                            _formKey.currentState?.reset();
+                          },
+                    child: Text(
+                      _recovery ? 'Back to sign in' : 'Forgot password?',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Register SignInScreen on the existing /sign-in route. Preserve the existing appointment-list screen on /appointments; use the route names from your app if they differ. For the controlled demonstration, start on /sign-in.
+
+In the State of your existing appointment-list screen, add a field:
+bool _signingOut = false;
+
+Add this method to that State:
+Future<void> _signOut() async {
+  if (_signingOut) return;
+  setState(() => _signingOut = true);
+  try {
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil('/sign-in', (_) => false);
+  } catch (_) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not sign out. Try again.')),
+    );
+  } finally {
+    if (mounted) setState(() => _signingOut = false);
+  }
+}
+
+Import package:firebase_auth/firebase_auth.dart in that file. Add an action to its existing AppBar:
+IconButton(
+  tooltip: 'Sign out',
+  icon: const Icon(Icons.logout),
+  onPressed: _signingOut ? null : _signOut,
+)
+
+Check on a running device: an incorrect password leaves the sign-in form open; the correct test credentials open the appointment list; successful sign-out returns to sign-in without a back path to the list; an empty recovery email triggers validation; a reset request shows neutral feedback; and, if the reset message arrives, the account can sign in with its new password. Keep real credentials out of recordings and logs.
+
+Verified course plan date: 2026-11-04

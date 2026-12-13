@@ -1,0 +1,25 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 48: Guided build: Capstone rollout package
+Resource: Build and checksum commands
+Purpose: Run at the Flutter project root in a Bash-compatible shell; execute each line only after its prerequisites are satisfied. Flutter documents the Android bundle command and output location. ([docs.flutter.dev](https://docs.flutter.dev/deployment/android?gclsrc=aw.ds&utm_source=openai))
+
+git status --short
+# Resolve intended source changes, then confirm the working tree is clean.
+git rev-parse HEAD
+grep '^version:' pubspec.yaml
+flutter --version
+flutter test
+flutter analyze
+flutter devices
+# If an integration suite exists, set DEVICE_ID to a real ID reported above, then run:
+# DEVICE_ID='replace-with-actual-device-id'
+# flutter test integration_test -d "$DEVICE_ID"
+# Check this project's release signing configuration before distribution.
+flutter build appbundle --release
+mkdir -p ../capstone-handover/artifacts
+cp build/app/outputs/bundle/release/app.aab ../capstone-handover/artifacts/app.aab
+sha256sum ../capstone-handover/artifacts/app.aab > ../capstone-handover/artifacts/app.aab.sha256
+sha256sum -c ../capstone-handover/artifacts/app.aab.sha256
+# On macOS, use shasum -a 256 to record a SHA-256 checksum if sha256sum is unavailable; use the matching verification method when checking it.
+# Copy actual values and outcomes into MANIFEST.md and EVIDENCE.md. Commands alone are not evidence that they passed.
+
+Verified course plan date: 2026-11-04

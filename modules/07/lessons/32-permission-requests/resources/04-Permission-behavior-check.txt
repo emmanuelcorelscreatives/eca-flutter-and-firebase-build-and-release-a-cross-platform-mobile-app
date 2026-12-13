@@ -1,0 +1,12 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 32: Permission requests
+Resource: Permission behavior check
+Purpose: Separates card behavior, device authorization, and continued appointment access.
+
+□ Open an appointment before offering the request; the card explains its benefit in that context. ([developer.android.com](https://developer.android.com/develop/ui/compose/notifications/notification-permission?authuser=2&utm_source=openai))
+□ In the simulation, try Not now, Simulate allow, and Simulate deny. Record only what the card displays; these actions do not establish device permission.
+□ In the real app, make the request after tapping Enable alerts. Android 13 and later uses a notification runtime permission; earlier Android versions do not show that same runtime prompt. ([developer.android.com](https://developer.android.com/develop/ui/compose/notifications/notification-permission?authuser=50&utm_source=openai))
+□ Check the returned status rather than assuming a prompt appeared. The plugin distinguishes authorized, denied, notDetermined, provisional, and deniedPermanently. ([pub.dev](https://pub.dev/documentation/firebase_messaging/latest/firebase_messaging/AuthorizationStatus.html?utm_source=openai))
+□ After postponing or denying, return to the appointment list and edit an appointment. Neither action should depend on notification access.
+□ On iOS, do not expect a second system prompt after the first recorded answer; notification access can be changed in device settings. ([developer.apple.com](https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications?changes=_4&utm_source=openai))
+
+Verified course plan date: 2026-11-04

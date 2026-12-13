@@ -1,0 +1,22 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 5: Toolchain
+Resource: Toolchain and repeat-run record
+Purpose: Document a working target and the environment needed to reproduce its starter-app run.
+
+Computer operating system and version: ______
+Flutter version and channel, copied from flutter --version: ______
+Dart version, copied from dart --version: ______
+Flutter SDK location, checked with flutter doctor -v: ______
+Android Studio version: ______
+Android SDK location and installed Android platform: ______
+Selected target type (Android emulator or physical Android device): ______
+Target name and device ID from flutter devices: ______
+Project directory: ______
+First run: generated starter app appeared on selected target? ______
+Second run from the same project directory: generated starter app appeared? ______
+Android toolchain issue encountered, if any: ______
+Change made and result of rerunning flutter doctor -v: ______
+Other target actually launched, if any, with its own device ID and result: ______
+
+Installation entry points: flutter.dev/install; developer.android.com/studio. For a macOS iOS target, follow docs.flutter.dev/platform-integration/ios/setup on a Mac with Xcode access and record its run separately.
+
+Verified course plan date: 2026-11-04

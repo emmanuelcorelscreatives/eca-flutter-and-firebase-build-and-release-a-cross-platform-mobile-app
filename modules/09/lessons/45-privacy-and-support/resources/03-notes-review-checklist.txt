@@ -1,0 +1,16 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 45: Privacy and support
+Resource: notes-review-checklist
+Purpose: Final claim-by-claim review before sharing user-facing notes.
+
+[ ] Each named account and appointment field matches information the app actually uses.
+[ ] Optional fields and uploads are described as optional.
+[ ] Statements about who can access records and files match the checked access behavior.
+[ ] Offline wording distinguishes available device data from changes still pending transmission.
+[ ] Notification and recovery paths use controls that exist in the app.
+[ ] Account deletion instructions match the implemented control or working support process, including what happens to stored records and files.
+[ ] Any retention period or removal promise comes from the actual operating process, not an assumption.
+[ ] The support address or form path is real, monitored, and tested for a reply.
+[ ] The notes ask for enough problem detail without inviting passwords or unnecessary private records.
+[ ] All draft placeholders have been replaced before the notes are shared.
+
+Verified course plan date: 2026-11-04

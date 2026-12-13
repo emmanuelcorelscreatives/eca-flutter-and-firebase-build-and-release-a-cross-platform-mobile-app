@@ -1,0 +1,60 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 41: Signing and release preparation
+Resource: Release preparation commands
+Purpose: Provide reproducible commands for creating protected Android signing material, building the Android bundle, checking its signature, and identifying the authorized iOS build command.
+
+WINDOWS POWERSHELL
+
+Create the private keystore directory:
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.android" | Out-Null
+
+Create the upload keystore once:
+keytool -genkey -v -keystore "$env:USERPROFILE\.android\service-appointments-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+
+Confirm that the keystore exists:
+Test-Path "$env:USERPROFILE\.android\service-appointments-upload.jks"
+
+Check that private signing files are not exposed by Git:
+git status --short
+
+Rebuild after changing signing configuration:
+flutter clean
+flutter pub get
+flutter build appbundle --release
+
+Find the generated bundle without assuming its filename:
+$bundle = Get-ChildItem "build/app/outputs/bundle/release/*.aab" | Select-Object -First 1
+Get-Item $bundle.FullName
+
+Verify the archive signature:
+jarsigner -verify $bundle.FullName
+
+MACOS OR LINUX ANDROID SIGNING
+
+Create the private keystore directory:
+mkdir -p "$HOME/.android"
+
+Create the upload keystore once:
+keytool -genkey -v -keystore "$HOME/.android/service-appointments-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+
+Build the Android bundle:
+flutter clean
+flutter pub get
+flutter build appbundle --release
+
+Find generated bundles:
+find "build/app/outputs/bundle/release" -maxdepth 1 -name "*.aab" -print
+
+AUTHORIZED MAC IOS PREPARATION
+
+Open the Xcode workspace:
+open "ios/Runner.xcworkspace"
+
+After the Bundle Identifier, Team, signing, deployment target, icons, Apple account, and App Store Connect record are ready, build the package:
+flutter build ipa --release
+
+Expected output directories after a genuinely successful iOS build:
+build/ios/archive
+build/ios/ipa
+
+
+Verified course plan date: 2026-11-04

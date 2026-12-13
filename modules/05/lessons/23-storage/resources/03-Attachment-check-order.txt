@@ -1,0 +1,15 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 23: Storage
+Resource: Attachment check order
+Purpose: Keep the manual requests meaningful and avoid mistaking a blocked overwrite for an ownership test.
+
+1. Confirm an existing Firestore appointment has ownerUid set to the first test account's actual user ID. Note its actual document ID. Ensure notes.txt does not already exist at that appointment's Storage path.
+2. Publish the Storage rule. Check that no broader matching Storage rule grants access to the attachment path.
+3. Add packages in the Flutter app directory: flutter pub add firebase_storage path_provider
+4. Open AttachmentDemo with that same appointment ID through a development-only route available to each signed-in test account. Keep the normal private appointment screens protected.
+5. Sign in as the second account first. Try small upload; expect a blocked upload while the object does not yet exist.
+6. Sign in as the owner. Probe oversized upload; expect rejection. If it succeeds, inspect the rule, bucket, ID, and overlapping grants before proceeding.
+7. As the owner, try small upload, then protected read. A successful upload must finish before the panel reports it saved.
+8. Sign in as the second account and try protected read for the same path; expect an access denial. Do not publish a download URL as a substitute for the protected read.
+9. Remove the oversized probe and development-only route before using this flow outside testing. Preserve the server-side size and owner checks.
+
+Verified course plan date: 2026-11-04

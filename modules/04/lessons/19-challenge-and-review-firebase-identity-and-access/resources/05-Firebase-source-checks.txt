@@ -1,0 +1,7 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 19: Challenge and review: Firebase identity and access
+Resource: Firebase source checks
+Purpose: Source record for the demonstrated security and testing behavior.
+
+Firebase documents authenticated test contexts, rules-disabled fixture setup, assertion helpers, and emulator cleanup for Firestore Rules tests. ([firebase.google.com](https://firebase.google.com/docs/firestore/security/test-rules-emulator?utm_source=openai)) Firestore Security Rules evaluate a query against its potential results; a query is not a filter for permitted documents. ([firebase.google.com](https://firebase.google.com/docs/firestore/security/rules-query?utm_source=openai)) Firebase documents owner comparisons using request.auth.uid and explains that an unsigned-in request has no authenticated user. ([firebase.google.com](https://firebase.google.com/docs/firestore/security/rules-conditions?utm_source=openai)) Firebase states that a matching grant can permit access despite another, narrower match. ([firebase.google.com](https://firebase.google.com/docs/rules?utm_source=openai)) The Flutter Firestore GetOptions source setting can request the server rather than fall back to cached data. ([pub.dev](https://pub.dev/documentation/cloud_firestore/latest/cloud_firestore/GetOptions-class.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

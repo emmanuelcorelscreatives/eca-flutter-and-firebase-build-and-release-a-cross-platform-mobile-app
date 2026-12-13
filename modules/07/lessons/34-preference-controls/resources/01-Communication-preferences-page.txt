@@ -1,0 +1,172 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 34: Preference controls
+Resource: Communication preferences page
+Purpose: Complete Flutter page to add to the existing signed-in app; it loads and saves an account-specific choice and previews the corresponding send-or-skip decision.
+
+Save as lib/communication_preferences_page.dart. This page expects an initialized Firebase app, Cloud Firestore, a signed-in user whose UID is passed by the existing authenticated route, and owner-only access to users/{uid}/preferences/communications. The preview reads a decision; it does not send a push notification.
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+class CommunicationPreferencesPage extends StatefulWidget {
+  const CommunicationPreferencesPage({super.key, required this.uid});
+
+  final String uid;
+
+  @override
+  State<CommunicationPreferencesPage> createState() =>
+      _CommunicationPreferencesPageState();
+}
+
+class _CommunicationPreferencesPageState
+    extends State<CommunicationPreferencesPage> {
+  bool? _enabled;
+  bool _busy = false;
+  String? _message;
+  String? _decision;
+
+  DocumentReference<Map<String, dynamic>> get _document =>
+      FirebaseFirestore.instance
+          .collection('users')
+          .doc(widget.uid)
+          .collection('preferences')
+          .doc('communications');
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _enabled = null;
+      _message = null;
+      _decision = null;
+    });
+    try {
+      final snapshot =
+          await _document.get(const GetOptions(source: Source.server));
+      if (!mounted) return;
+      setState(() {
+        _enabled = snapshot.data()?['appointmentUpdates'] == true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _message = 'Could not load your preference. Try again.';
+      });
+    }
+  }
+
+  Future<void> _save(bool value) async {
+    if (_busy || _enabled == null) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+      _decision = null;
+    });
+    try {
+      await _document.set(
+        {'appointmentUpdates': value},
+        SetOptions(merge: true),
+      );
+      if (!mounted) return;
+      setState(() {
+        _enabled = value;
+        _message = 'Preference saved.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _message = 'Could not save your preference. Try again.';
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _preview() async {
+    if (_busy || _enabled == null) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+      _decision = null;
+    });
+    try {
+      final snapshot =
+          await _document.get(const GetOptions(source: Source.server));
+      if (!mounted) return;
+      final enabled = snapshot.data()?['appointmentUpdates'] == true;
+      setState(() {
+        _enabled = enabled;
+        _decision = enabled
+            ? 'Eligible to send'
+            : 'Skip appointment update';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _message = 'Cannot check delivery decision. Try again.';
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Communication preferences')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: _enabled == null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_message == null)
+                    const CircularProgressIndicator()
+                  else ...[
+                    Text(_message!),
+                    TextButton(
+                      onPressed: _load,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    title: const Text('Appointment updates'),
+                    subtitle: const Text(
+                      'Choose whether we send appointment notifications. '
+                      'Device notification permission is separate.',
+                    ),
+                    value: _enabled!,
+                    onChanged: _busy ? null : _save,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _busy ? null : _preview,
+                    child: const Text('Preview appointment-update decision'),
+                  ),
+                  if (_busy) const LinearProgressIndicator(),
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_message!),
+                  ],
+                  if (_decision != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_decision!),
+                  ],
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+In the existing signed-in appointment-list screen, import this file and open it from the Communication preferences menu item with Navigator.push(context, MaterialPageRoute(builder: (_) => CommunicationPreferencesPage(uid: FirebaseAuth.instance.currentUser!.uid))). Keep that route within the existing authenticated branch. A real appointment-update sender must independently read the recipient's preference before each send; this page's preview is not a sending implementation.
+
+Verified course plan date: 2026-11-04

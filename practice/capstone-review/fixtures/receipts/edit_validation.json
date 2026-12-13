@@ -1,0 +1,8 @@
+{
+  "classification": "training_fixture",
+  "source_commit": "db4afe12f0a2358d54a23a01556080531ccaef29",
+  "scope": "in_memory_simulation",
+  "id": "edit_validation",
+  "expected": "Whitespace title rejected; prior Service visit retained",
+  "observed": "Whitespace title rejected; prior Service visit retained"
+}

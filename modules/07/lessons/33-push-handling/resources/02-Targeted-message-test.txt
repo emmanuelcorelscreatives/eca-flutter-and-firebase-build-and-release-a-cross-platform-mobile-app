@@ -1,0 +1,28 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 33: Push handling
+Resource: Targeted message test
+Purpose: A repeatable way to send one nonprivate message and distinguish the three opening paths.
+
+Use a Firebase-configured Android test app on a device with Google Play services or a Google APIs emulator. Use a test account and the app’s existing notification-permission flow.
+
+For Android installation-ID registration, put this inside the application element of android/app/src/main/AndroidManifest.xml and rebuild:
+<meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+
+For a development-only copy of the registered installation ID, subscribe before asking messaging to emit the current registration:
+final messaging = FirebaseMessaging.instance;
+final registration = messaging.onRegistered.listen((installationId) {
+  debugPrint('Test installation ID: $installationId');
+});
+await messaging.register();
+
+Remove the temporary debug output and cancel its subscription after testing. Treat the installation ID as test-targeting information; conceal it in shared captures.
+
+In Firebase console > DevOps & Engagement > Messaging, create a Firebase notification message. Set Notification title to Appointment update; Notification text to Open the app to check your appointments.; Custom data key screen to appointments. Select Send test message, enter the registered test installation ID, and select Test.
+
+Foreground: keep the app open; send the targeted test; check for the fixed in-app banner and its Open action. No system notification is required for this branch.
+Background: put the app in the background without force-stopping it; send again; inspect the generic system preview; tap it and check the route. Repeat after signing out and check for sign-in instead of private data.
+Stopped app: close normally; send again; tap the notification to launch; check that the initial-message path waits for identity and chooses the appropriate route.
+Unknown destination: send a separate controlled test with Custom data screen set to unknown. Check that it does not construct or open an unknown route.
+
+For Apple-device testing, configure the app’s push capabilities and Firebase’s Apple push authentication key, and ensure the Apple push token is available before messaging registration. Record only behavior actually observed on the test device.
+
+Verified course plan date: 2026-11-04

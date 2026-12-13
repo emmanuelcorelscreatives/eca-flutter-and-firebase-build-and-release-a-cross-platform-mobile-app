@@ -1,0 +1,32 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 30: Guided build: Offline behavior and synchronization
+Resource: offline_scenario_record.txt
+Purpose: Record the repeatable fixture configuration and the outcomes actually seen in each conflict-resolution pass.
+
+Offline appointment scenario record
+
+Entry point: lib/offline_scenario.dart
+Run command: flutter run -t lib/offline_scenario.dart
+Target used: ____________________
+
+Starting fixture: service visit; simulated server Tue 09:00, revision 1; Client A known time Tue 09:00, base revision 1.
+Action order: Disconnect client A; Edit local time to 10:00; Queue edit; Remote update to 11:00; Reconnect client A; choose a resolution.
+Conflict fixture: Client A pending Tue 10:00 from revision 1; simulated remote Tue 11:00 at revision 2.
+
+First pass — Keep remote, save my edit
+Status observed after queue: ____________________
+Status observed after reconnect: ____________________
+Time and revision observed after resolution: ____________________
+Retained alternative observed: ____________________
+Any unexpected behavior: ____________________
+
+Reset scenario before the second pass. Repeat the same action order.
+
+Second pass — Apply my edit, keep remote copy
+Status observed after queue: ____________________
+Status observed after reconnect: ____________________
+Time and revision observed after resolution: ____________________
+Retained alternative observed: ____________________
+Any unexpected behavior: ____________________
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,45 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 21: CRUD operations
+Resource: List-screen wiring
+Purpose: Connect the existing snapshot-backed list to the editor and show returned action feedback.
+
+Import appointment_editor.dart into your existing list file. In that list screen's State class, add the following helper; it assumes the screen already has a BuildContext and displays appointment documents from users/{uid}/appointments.
+
+Future<void> openAppointmentEditor({
+  String? id,
+  String service = '',
+  String notes = '',
+  DateTime? scheduledAt,
+}) async {
+  final change = await Navigator.push<AppointmentChange>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => AppointmentEditor(
+        appointmentId: id,
+        initialService: service,
+        initialNotes: notes,
+        initialScheduledAt: scheduledAt,
+      ),
+    ),
+  );
+  if (!mounted || change == null) return;
+  final message = change == AppointmentChange.saved
+      ? 'Appointment saved'
+      : 'Appointment deleted';
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message)),
+  );
+}
+
+Call openAppointmentEditor() from Add appointment. For an existing snapshot document named doc, call:
+
+final data = doc.data();
+openAppointmentEditor(
+  id: doc.id,
+  service: data['service'] as String? ?? '',
+  notes: data['notes'] as String? ?? '',
+  scheduledAt: (data['scheduledAt'] as Timestamp?)?.toDate(),
+);
+
+The list keeps its existing Firestore snapshot listener. For a local not-found check, temporarily replace id: doc.id with id: 'missing-demo' in that existing-row call. Attempt an edit while connected to your test backend, observe the error if the backend rejects it, then restore id: doc.id. Import cloud_firestore.dart in the list file if Timestamp is not already in scope.
+
+Verified course plan date: 2026-11-04

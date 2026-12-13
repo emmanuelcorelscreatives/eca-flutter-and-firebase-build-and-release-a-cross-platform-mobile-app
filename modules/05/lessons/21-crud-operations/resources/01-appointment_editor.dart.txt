@@ -1,0 +1,282 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 21: CRUD operations
+Resource: appointment_editor.dart
+Purpose: Pasteable editor and Firestore operations for the example appointment document structure.
+
+Place this file at lib/appointment_editor.dart. It assumes Firebase has already been initialized and the app already has sign-in and owner-based rules for users/{uid}/appointments/{appointmentId}.
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+enum AppointmentChange { saved, deleted }
+
+class AppointmentStore {
+  CollectionReference<Map<String, dynamic>> _appointments() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Sign in required');
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('appointments');
+  }
+
+  Future<void> create({
+    required String service,
+    required DateTime scheduledAt,
+    required String notes,
+  }) async {
+    await _appointments().add({
+      'service': service.trim(),
+      'scheduledAt': Timestamp.fromDate(scheduledAt),
+      'notes': notes.trim(),
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> edit({
+    required String id,
+    required String service,
+    required DateTime scheduledAt,
+    required String notes,
+  }) async {
+    await _appointments().doc(id).update({
+      'service': service.trim(),
+      'scheduledAt': Timestamp.fromDate(scheduledAt),
+      'notes': notes.trim(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> remove(String id) async {
+    await _appointments().doc(id).delete();
+  }
+}
+
+class AppointmentEditor extends StatefulWidget {
+  const AppointmentEditor({
+    super.key,
+    this.appointmentId,
+    this.initialService = '',
+    this.initialNotes = '',
+    this.initialScheduledAt,
+  });
+
+  final String? appointmentId;
+  final String initialService;
+  final String initialNotes;
+  final DateTime? initialScheduledAt;
+
+  @override
+  State<AppointmentEditor> createState() => _AppointmentEditorState();
+}
+
+class _AppointmentEditorState extends State<AppointmentEditor> {
+  final _formKey = GlobalKey<FormState>();
+  final _store = AppointmentStore();
+  late final TextEditingController _service;
+  late final TextEditingController _notes;
+  DateTime? _scheduledAt;
+  String? _dateError;
+  String? _writeError;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = TextEditingController(text: widget.initialService);
+    _notes = TextEditingController(text: widget.initialNotes);
+    _scheduledAt = widget.initialScheduledAt;
+  }
+
+  @override
+  void dispose() {
+    _service.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _chooseDateTime() async {
+    final initial = _scheduledAt ?? DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (!mounted || day == null) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (!mounted || time == null) return;
+    setState(() {
+      _scheduledAt = DateTime(
+        day.year, day.month, day.day, time.hour, time.minute,
+      );
+      _dateError = null;
+      _writeError = null;
+    });
+  }
+
+  String _firebaseMessage(FirebaseException error) {
+    switch (error.code) {
+      case 'permission-denied':
+        return "You don't have access to change this appointment.";
+      case 'not-found':
+        return 'This appointment no longer exists. Return to the list.';
+      default:
+        return "Couldn't complete the change. Please try again.";
+    }
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    final validService = _formKey.currentState!.validate();
+    setState(() => _dateError =
+        _scheduledAt == null ? 'Choose a date and time' : null);
+    if (!validService || _scheduledAt == null) return;
+
+    setState(() {
+      _saving = true;
+      _writeError = null;
+    });
+    try {
+      if (widget.appointmentId == null) {
+        await _store.create(
+          service: _service.text,
+          scheduledAt: _scheduledAt!,
+          notes: _notes.text,
+        );
+      } else {
+        await _store.edit(
+          id: widget.appointmentId!,
+          service: _service.text,
+          scheduledAt: _scheduledAt!,
+          notes: _notes.text,
+        );
+      }
+      if (mounted) Navigator.of(context).pop(AppointmentChange.saved);
+    } on FirebaseException catch (error) {
+      if (mounted) setState(() => _writeError = _firebaseMessage(error));
+    } on StateError {
+      if (mounted) {
+        setState(() => _writeError = 'Sign in again before saving.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _writeError =
+            "Couldn't complete the change. Please try again.");
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _remove() async {
+    if (_saving || widget.appointmentId == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete appointment?'),
+        content: const Text('This will remove this appointment.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    setState(() {
+      _saving = true;
+      _writeError = null;
+    });
+    try {
+      await _store.remove(widget.appointmentId!);
+      if (mounted) Navigator.of(context).pop(AppointmentChange.deleted);
+    } on FirebaseException catch (error) {
+      if (mounted) setState(() => _writeError = _firebaseMessage(error));
+    } on StateError {
+      if (mounted) {
+        setState(() => _writeError = 'Sign in again before deleting.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _writeError =
+            "Couldn't complete the change. Please try again.");
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = _scheduledAt;
+    final dateLabel = selected == null
+        ? 'Choose date and time'
+        : '${MaterialLocalizations.of(context).formatMediumDate(selected)} '
+          '${MaterialLocalizations.of(context).formatTimeOfDay(
+            TimeOfDay.fromDateTime(selected),
+          )}';
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.appointmentId == null
+            ? 'Add appointment' : 'Edit appointment'),
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextFormField(
+              controller: _service,
+              decoration: const InputDecoration(labelText: 'Service'),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Please enter a service' : null,
+            ),
+            TextFormField(
+              controller: _notes,
+              decoration: const InputDecoration(labelText: 'Notes (optional)'),
+              maxLines: 3,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: _saving ? null : _chooseDateTime,
+              child: Text(dateLabel),
+            ),
+            if (_dateError != null)
+              Text(_dateError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (_writeError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(_writeError!,
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.error)),
+              ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Saving…' : 'Save appointment'),
+            ),
+            if (widget.appointmentId != null)
+              TextButton(
+                onPressed: _saving ? null : _remove,
+                child: const Text('Delete appointment'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

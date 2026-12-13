@@ -1,0 +1,144 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 17: Emulator tests
+Resource: Appointment access emulator test
+Purpose: A runnable identity-and-permission matrix for the existing owner-based appointment rules.
+
+Save as rules-tests/appointments.cjs. This example expects root-level appointments documents with an ownerUid field. If your existing rules use another path or owner field, adapt the fixture and request paths to those rules without changing the access decisions being tested.
+
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const {
+  initializeTestEnvironment,
+  assertSucceeds,
+  assertFails,
+} = require('@firebase/rules-unit-testing');
+const {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+} = require('firebase/firestore');
+
+async function check(name, expected, operation) {
+  try {
+    await operation();
+    const observed = expected === 'ALLOW' ? 'ALLOW' : 'DENY';
+    console.log(`PASS | ${name} | expected: ${expected} | observed: ${observed}`);
+  } catch (error) {
+    console.error(`FAIL | ${name} | expected: ${expected}`);
+    throw error;
+  }
+}
+
+async function main() {
+  const env = await initializeTestEnvironment({
+    projectId: 'demo-appointments-access',
+    firestore: { rules: fs.readFileSync('firestore.rules', 'utf8') },
+  });
+
+  try {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(async context => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'appointments/alice-001'), {
+        ownerUid: 'alice',
+        title: 'Synthetic appointment A',
+      });
+      await setDoc(doc(db, 'appointments/bob-001'), {
+        ownerUid: 'bob',
+        title: 'Synthetic appointment B',
+      });
+    });
+
+    const alice = env.authenticatedContext('alice').firestore();
+    const bob = env.authenticatedContext('bob').firestore();
+    const guest = env.unauthenticatedContext().firestore();
+    const aliceOwn = doc(alice, 'appointments/alice-001');
+    const bobToAlice = doc(bob, 'appointments/alice-001');
+    const guestToAlice = doc(guest, 'appointments/alice-001');
+    const bobOwn = doc(bob, 'appointments/bob-001');
+    const aliceToBob = doc(alice, 'appointments/bob-001');
+
+    await check('Alice reads her appointment', 'ALLOW', async () => {
+      const snapshot = await assertSucceeds(getDoc(aliceOwn));
+      assert.equal(snapshot.exists(), true);
+      assert.equal(snapshot.data().ownerUid, 'alice');
+    });
+    await check('Bob reads Alice appointment', 'DENY',
+      () => assertFails(getDoc(bobToAlice)));
+    await check('Unsigned client reads Alice appointment', 'DENY',
+      () => assertFails(getDoc(guestToAlice)));
+    await check('Bob reads his appointment', 'ALLOW', async () => {
+      const snapshot = await assertSucceeds(getDoc(bobOwn));
+      assert.equal(snapshot.exists(), true);
+      assert.equal(snapshot.data().ownerUid, 'bob');
+    });
+    await check('Alice reads Bob appointment', 'DENY',
+      () => assertFails(getDoc(aliceToBob)));
+
+    await check('Alice updates her appointment', 'ALLOW',
+      () => assertSucceeds(updateDoc(aliceOwn, {
+        title: 'Synthetic appointment A updated',
+      })));
+    await check('Bob updates Alice appointment', 'DENY',
+      () => assertFails(updateDoc(bobToAlice, {
+        title: 'Unwanted change',
+      })));
+    await check('Unsigned client updates Alice appointment', 'DENY',
+      () => assertFails(updateDoc(guestToAlice, {
+        title: 'Unwanted change',
+      })));
+
+    const aliceNew = doc(alice, 'appointments/alice-new');
+    await check('Alice creates her appointment', 'ALLOW',
+      () => assertSucceeds(setDoc(aliceNew, {
+        ownerUid: 'alice',
+        title: 'Synthetic new appointment',
+      })));
+    await check('Bob creates an appointment claiming Alice ownership', 'DENY',
+      () => assertFails(setDoc(doc(bob, 'appointments/bob-claims-alice'), {
+        ownerUid: 'alice',
+        title: 'Synthetic claimed appointment',
+      })));
+    await check('Unsigned client creates an appointment', 'DENY',
+      () => assertFails(setDoc(doc(guest, 'appointments/guest-new'), {
+        ownerUid: 'alice',
+        title: 'Synthetic unsigned appointment',
+      })));
+
+    await check('Alice deletes her new appointment', 'ALLOW',
+      () => assertSucceeds(deleteDoc(aliceNew)));
+    await check('Bob deletes Alice appointment', 'DENY',
+      () => assertFails(deleteDoc(bobToAlice)));
+    await check('Unsigned client deletes Alice appointment', 'DENY',
+      () => assertFails(deleteDoc(guestToAlice)));
+
+    const aliceAppointments = collection(alice, 'appointments');
+    await check('Alice lists only her appointments', 'ALLOW', async () => {
+      const snapshot = await assertSucceeds(getDocs(query(
+        aliceAppointments, where('ownerUid', '==', 'alice'),
+      )));
+      assert.equal(snapshot.size, 1);
+      assert.equal(snapshot.docs[0].data().ownerUid, 'alice');
+    });
+    await check('Alice lists all appointments without an owner constraint', 'DENY',
+      () => assertFails(getDocs(aliceAppointments)));
+    await check('Unsigned client lists all appointments', 'DENY',
+      () => assertFails(getDocs(collection(guest, 'appointments'))));
+
+    console.log('All appointment access checks passed.');
+  } finally {
+    await env.cleanup();
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+
+Verified course plan date: 2026-11-04

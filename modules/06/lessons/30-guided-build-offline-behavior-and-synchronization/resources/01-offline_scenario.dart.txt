@@ -1,0 +1,172 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 30: Guided build: Offline behavior and synchronization
+Resource: offline_scenario.dart
+Purpose: A self-contained, resettable Flutter simulation to save as lib/offline_scenario.dart and run as a separate app entry point.
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: OfflineScenario()));
+
+class OfflineScenario extends StatefulWidget {
+  const OfflineScenario({super.key});
+
+  @override
+  State<OfflineScenario> createState() => _OfflineScenarioState();
+}
+
+class _OfflineScenarioState extends State<OfflineScenario> {
+  String serverTime = 'Tue 09:00';
+  String knownTime = 'Tue 09:00';
+  int serverRevision = 1;
+  int baseRevision = 1;
+  String? draft;
+  String? pending;
+  String? savedLocal;
+  String? savedRemote;
+  String status = 'Simulated server-confirmed';
+  bool connected = true;
+  bool conflict = false;
+
+  void reset() => setState(() {
+        serverTime = 'Tue 09:00';
+        knownTime = 'Tue 09:00';
+        serverRevision = 1;
+        baseRevision = 1;
+        draft = null;
+        pending = null;
+        savedLocal = null;
+        savedRemote = null;
+        status = 'Simulated server-confirmed';
+        connected = true;
+        conflict = false;
+      });
+
+  void disconnect() => setState(() {
+        baseRevision = serverRevision;
+        knownTime = serverTime;
+        connected = false;
+        status = 'Local cache (no edit)';
+      });
+
+  void editLocal() => setState(() {
+        draft = 'Tue 10:00';
+        status = 'Local draft (not queued)';
+      });
+
+  void queueEdit() => setState(() {
+        pending = draft;
+        draft = null;
+        status = 'Pending sync (offline)';
+      });
+
+  void remoteUpdate() => setState(() {
+        serverTime = 'Tue 11:00';
+        serverRevision++;
+        // Client A's cached view and pending edit do not change here.
+      });
+
+  void reconnect() => setState(() {
+        connected = true;
+        knownTime = serverTime;
+        if (pending != null && baseRevision != serverRevision) {
+          conflict = true;
+          status = 'Conflict: review before sync';
+        } else if (pending != null) {
+          serverTime = pending!;
+          knownTime = serverTime;
+          serverRevision++;
+          pending = null;
+          status = 'Simulated server-confirmed';
+        }
+      });
+
+  void keepRemote() => setState(() {
+        savedLocal = pending;
+        pending = null;
+        knownTime = serverTime;
+        baseRevision = serverRevision;
+        conflict = false;
+        status = 'Simulated server-confirmed';
+      });
+
+  void applyMine() => setState(() {
+        savedRemote = serverTime;
+        serverTime = pending!;
+        serverRevision++;
+        knownTime = serverTime;
+        baseRevision = serverRevision;
+        pending = null;
+        conflict = false;
+        status = 'Simulated server-confirmed';
+      });
+
+  Widget action(String label, VoidCallback? onPressed) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: onPressed,
+            child: Text(label),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleTime = pending ?? draft ?? knownTime;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Offline appointment simulation')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Appointment: service visit'),
+            const SizedBox(height: 16),
+            const Text('Client A — simulated'),
+            Text('Connection: ${connected ? 'connected' : 'disconnected'}'),
+            Text('Visible time: $visibleTime'),
+            Text('Base revision: $baseRevision'),
+            Text('Status: $status'),
+            if (pending != null) Text('Pending edit: $pending'),
+            if (savedLocal != null) Text('Saved local edit: $savedLocal'),
+            if (savedRemote != null) Text('Saved remote edit: $savedRemote'),
+            const SizedBox(height: 12),
+            action('Disconnect client A',
+                connected && pending == null && draft == null && !conflict
+                    ? disconnect
+                    : null),
+            action('Edit local time to 10:00',
+                !connected && draft == null && pending == null
+                    ? editLocal
+                    : null),
+            action('Queue edit', !connected && draft != null ? queueEdit : null),
+            action('Reconnect client A',
+                !connected && pending != null ? reconnect : null),
+            const Divider(height: 32),
+            const Text('Client B — simulated remote'),
+            Text('Simulated server time: $serverTime'),
+            Text('Server revision: $serverRevision'),
+            action('Remote update to 11:00',
+                !connected && pending != null &&
+                        serverRevision == baseRevision
+                    ? remoteUpdate
+                    : null),
+            if (conflict) ...[
+              const Divider(height: 32),
+              const Text('Review conflict'),
+              Text('Your pending edit: $pending'),
+              Text('Remote edit: $serverTime'),
+              action('Keep remote, save my edit', keepRemote),
+              action('Apply my edit, keep remote copy', applyMine),
+            ],
+            const Divider(height: 32),
+            action('Reset scenario', reset),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

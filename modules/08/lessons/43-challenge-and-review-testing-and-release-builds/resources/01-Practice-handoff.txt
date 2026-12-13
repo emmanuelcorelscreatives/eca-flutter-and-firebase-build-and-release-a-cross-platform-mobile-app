@@ -1,0 +1,30 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 43: Challenge and review: Testing and release builds
+Resource: Practice handoff
+Purpose: A clearly illustrative mismatch to review without treating example entries as real build or test results.
+
+PRACTICE HANDOFF — illustrative entries only
+
+review/test-record.txt
+Test run: T-17
+Result: passed in practice scenario
+Version: 2.4.0+17
+Commit: 1111111111111111111111111111111111111111
+Configuration: staging
+Target and device: Android emulator
+Check: appointment edit journey
+Expected: changed appointment visible on returning to list
+Observed: changed appointment visible in practice scenario
+
+review/build-record.txt
+Build: B-18
+Version: 2.4.0+18
+Commit: 2222222222222222222222222222222222222222
+Configuration: production
+Artifact: build/app/outputs/flutter-apk/app-release.apk
+SHA-256: not recorded
+Android: candidate package in practice scenario
+iOS: not built or tested; no iOS artifact
+
+Review finding: T-17 does not establish that B-18 passed. Hold the Android candidate pending matching evidence and an actual artifact fingerprint. Keep the +17 test entry unchanged.
+
+Verified course plan date: 2026-11-04

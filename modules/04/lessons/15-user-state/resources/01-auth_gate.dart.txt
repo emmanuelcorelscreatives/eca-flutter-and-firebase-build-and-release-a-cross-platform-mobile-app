@@ -1,0 +1,204 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 15: User state
+Resource: auth_gate.dart
+Purpose: Complete reusable gate to place under MaterialApp; connect its two builders to the project's existing screens.
+
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({
+    super.key,
+    required this.signedInBuilder,
+    required this.signedOutBuilder,
+  });
+
+  final Widget Function(User user) signedInBuilder;
+  final Widget Function() signedOutBuilder;
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  StreamSubscription<User?>? _subscription;
+  User? _user;
+  bool _waiting = true;
+  bool _error = false;
+  bool _hasAuthEvent = false;
+  int _revision = 0;
+  String? _notice;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _subscription = _auth.authStateChanges().listen(
+      _onAuth,
+      onError: (Object error, StackTrace stackTrace) {
+        if (!mounted) return;
+        ++_revision;
+        setState(() {
+          _user = null;
+          _waiting = false;
+          _error = true;
+        });
+      },
+    );
+  }
+
+  void _onAuth(User? user) {
+    if (!mounted) return;
+    _hasAuthEvent = true;
+    final revision = ++_revision;
+    if (user == null) {
+      setState(() {
+        _user = null;
+        _waiting = false;
+        _error = false;
+      });
+      return;
+    }
+    _notice = null;
+    _check(user, revision);
+  }
+
+  Future<void> _check(User user, int revision) async {
+    if (!mounted) return;
+    setState(() {
+      _user = null;
+      _waiting = true;
+      _error = false;
+    });
+    try {
+      await user.reload();
+      if (!mounted || revision != _revision) return;
+      final current = _auth.currentUser;
+      if (current == null || current.uid != user.uid) {
+        _onAuth(current);
+        return;
+      }
+      setState(() {
+        _user = current;
+        _waiting = false;
+      });
+    } on FirebaseAuthException catch (error) {
+      if (!mounted || revision != _revision) return;
+      if (error.code == 'user-disabled' ||
+          error.code == 'user-not-found') {
+        _notice = 'Your session ended. Sign in again.';
+        try {
+          await _auth.signOut();
+        } catch (_) {
+          if (mounted && revision == _revision) _showRetry();
+        }
+      } else {
+        _showRetry();
+      }
+    } catch (_) {
+      if (mounted && revision == _revision) _showRetry();
+    }
+  }
+
+  void _showRetry() {
+    setState(() {
+      _user = null;
+      _waiting = false;
+      _error = true;
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_hasAuthEvent) return;
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      ++_revision;
+      if (mounted) {
+        setState(() {
+          _user = null;
+          _waiting = true;
+        });
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      final user = _auth.currentUser;
+      if (user == null) {
+        _onAuth(null);
+      } else {
+        _check(user, ++_revision);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_waiting) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_error) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Could not check your session.'),
+              TextButton(
+                onPressed: () {
+                  final user = _auth.currentUser;
+                  if (user == null) {
+                    _onAuth(null);
+                  } else {
+                    _check(user, ++_revision);
+                  }
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final user = _user;
+    if (user == null) {
+      return Column(
+        children: [
+          if (_notice != null)
+            Material(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(_notice!),
+              ),
+            ),
+          Expanded(
+            child: Navigator(
+              key: const ValueKey('public'),
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => widget.signedOutBuilder(),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return Navigator(
+      key: ValueKey(user.uid),
+      onGenerateRoute: (_) => MaterialPageRoute<void>(
+        builder: (_) => widget.signedInBuilder(user),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

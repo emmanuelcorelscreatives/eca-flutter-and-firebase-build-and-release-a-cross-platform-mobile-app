@@ -1,0 +1,25 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 19: Challenge and review: Firebase identity and access
+Resource: access-review.txt
+Purpose: Retain reproducible access evidence without passwords or private appointment contents.
+
+Rules file and tested version:
+Emulator project ID:
+Protected document-path pattern:
+Rules-test A identity: test-user-a
+Rules-test B identity: test-user-b
+Existing synthetic B fixture path: users/test-user-b/appointments/visit-b
+B reading B fixture — expected allowed; observed:
+A reading A fixture — expected allowed; observed:
+A reading B document — expected permission denial; observed:
+A listing B collection — expected permission denial; observed:
+A updating B document — expected permission denial; observed:
+Unsigned-in read of B document — expected permission denial; observed:
+App test: signed-in account ID:
+App test: B document path requested:
+App test: actual response shown:
+Correction, if one was needed — unsafe grant or misleading screen behavior:
+Reason for correction:
+Affected checks rerun and actual outcomes:
+Temporary debug action removed: yes / no
+
+Verified course plan date: 2026-11-04

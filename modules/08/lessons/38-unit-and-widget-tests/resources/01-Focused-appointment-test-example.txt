@@ -1,0 +1,146 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 38: Unit and widget tests
+Resource: Focused appointment test example
+Purpose: Complete final-state Dart files and commands for reproducing the unit and widget checks in an existing Flutter project.
+
+Create these files at the project root. The source below is the corrected final state. To reproduce the demonstrated failing assertion first, temporarily change the failed branch in lib/appointment_status.dart to return 'Saved on server'; run the targeted unit test; restore the final text below; and rerun it.
+
+lib/appointment_status.dart
+```dart
+enum SaveStatus { local, pending, confirmed, failed }
+
+String statusLabel(SaveStatus status) {
+  switch (status) {
+    case SaveStatus.local:
+      return 'On this device';
+    case SaveStatus.pending:
+      return 'Waiting to sync';
+    case SaveStatus.confirmed:
+      return 'Saved on server';
+    case SaveStatus.failed:
+      return 'Save failed. Retry.';
+  }
+}
+
+bool canRetry(SaveStatus status) => status == SaveStatus.failed;
+```
+
+test/appointment_status_test.dart
+```dart
+import 'package:flutter_test/flutter_test.dart';
+
+import '../lib/appointment_status.dart';
+
+void main() {
+  test('pending and confirmed have distinct labels and cannot retry', () {
+    expect(statusLabel(SaveStatus.pending), 'Waiting to sync');
+    expect(statusLabel(SaveStatus.confirmed), 'Saved on server');
+    expect(canRetry(SaveStatus.pending), isFalse);
+    expect(canRetry(SaveStatus.confirmed), isFalse);
+  });
+
+  test('failed save has failure label and can retry', () {
+    expect(statusLabel(SaveStatus.failed), 'Save failed. Retry.');
+    expect(canRetry(SaveStatus.failed), isTrue);
+  });
+
+  test('local save does not claim server confirmation', () {
+    expect(statusLabel(SaveStatus.local), 'On this device');
+    expect(canRetry(SaveStatus.local), isFalse);
+  });
+}
+```
+
+lib/appointment_status_tile.dart
+```dart
+import 'package:flutter/material.dart';
+
+import 'appointment_status.dart';
+
+class AppointmentStatusTile extends StatelessWidget {
+  const AppointmentStatusTile({
+    super.key,
+    required this.title,
+    required this.status,
+    required this.onRetry,
+  });
+
+  final String title;
+  final SaveStatus status;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(title),
+      subtitle: Text(statusLabel(status)),
+      trailing: canRetry(status)
+          ? TextButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            )
+          : null,
+    );
+  }
+}
+```
+
+test/appointment_status_tile_test.dart
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../lib/appointment_status.dart';
+import '../lib/appointment_status_tile.dart';
+
+void main() {
+  testWidgets('pending appointment shows status without retry', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppointmentStatusTile(
+            title: 'Boiler service',
+            status: SaveStatus.pending,
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Waiting to sync'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('failed appointment shows retry and calls handler', (tester) async {
+    int retryCount = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppointmentStatusTile(
+            title: 'Boiler service',
+            status: SaveStatus.failed,
+            onRetry: () => retryCount++,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Save failed. Retry.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+
+    expect(retryCount, 1);
+  });
+}
+```
+
+Run from the Flutter project root:
+```text
+flutter test test/appointment_status_test.dart
+flutter test test/appointment_status_tile_test.dart
+flutter test
+```
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,17 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 18: Guided build: Firebase identity and access
+Resource: Build sequence and test-data sheet
+Purpose: Practical setup sequence without storing test credentials in source control.
+
+1. In one Firebase project, enable Authentication > Sign-in method > Email/Password. Create test-a@example.com and test-b@example.com under Authentication > Users. Keep passwords private.
+2. Copy each account's actual authentication user ID into private test notes. Never substitute an email address for the ID.
+3. Create the default Firestore database if necessary. Use production mode before deploying the owner-only rule.
+4. In the Flutter project root, run: flutter pub add firebase_core firebase_auth cloud_firestore
+5. Run: flutterfire configure. Select the same Firebase project and the platforms you use. Keep the generated lib/firebase_options.dart with your app configuration.
+6. If Firebase CLI rules are not configured in this project, run: firebase init firestore. Confirm firebase.json maps Firestore rules to firestore.rules and selects the intended project.
+7. Install the accompanying firestore.rules, then run: firebase deploy --only firestore:rules. Inspect the deployment result and the project's Firestore Rules tab.
+8. Using the Firebase console Data tab, create users/{A's actual user ID}/appointments/{a document ID} with a string title of Test: air filter visit. Create users/{B's actual user ID}/appointments/{a different document ID} with title Test: boiler inspection. These console-created records are synthetic setup data.
+9. Integrate the accompanying main.dart reference into the app shell, retaining existing protected screens beneath the signed-in branch. Run: flutter run
+10. Sign in as A and look for A's title. Sign out, sign in as B and look for B's title, then sign out. Investigate an empty list separately from a load error.
+11. Review version-control changes to lib/main.dart, lib/firebase_options.dart, firestore.rules, firebase.json, pubspec.yaml, pubspec.lock, and the Firebase project mapping if present. Do not commit passwords, private keys, or captured sign-in responses.
+
+Verified course plan date: 2026-11-04

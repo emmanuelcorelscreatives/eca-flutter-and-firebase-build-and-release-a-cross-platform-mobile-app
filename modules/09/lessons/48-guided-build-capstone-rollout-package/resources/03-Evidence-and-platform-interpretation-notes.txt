@@ -1,0 +1,15 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 48: Guided build: Capstone rollout package
+Resource: Evidence and platform interpretation notes
+Purpose: Keep platform claims and test classifications aligned with the demonstrations. Flutter provides integration-test commands; Firebase documents rules tests and the distinction between cached and server data; Flutter documents iOS archive requirements. ([docs.flutter.dev](https://docs.flutter.dev/testing/integration-tests?utm_source=openai))
+
+[ ] Every result names its source commit, date, environment, expected observation, actual observation, and evidence path.
+[ ] A failed observation remains linked to its correction and separately recorded retest.
+[ ] Owner-access evidence contains an attempted unauthorized request; a missing list item alone is not substituted for that test.
+[ ] Offline evidence separates local or cached information, pending writes, and observed server confirmation.
+[ ] Emulator, simulation, physical-device, and live-service results carry distinct labels.
+[ ] Android bundle path, signing record, checksum, and test records describe the same intended release.
+[ ] iOS is described by an actual artifact and records, or by an explicit readiness entry—not by the Android result.
+[ ] All linked files exist; shareable files contain no passwords, signing material, tokens, or real customer appointments.
+[ ] Start-here, manifest, decisions, recovery guide, and evidence index agree on version, environment, and remaining limits.
+
+Verified course plan date: 2026-11-04

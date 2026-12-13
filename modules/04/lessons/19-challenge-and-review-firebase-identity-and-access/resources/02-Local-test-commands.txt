@@ -1,0 +1,13 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 19: Challenge and review: Firebase identity and access
+Resource: Local test commands
+Purpose: Install test dependencies, run the direct rules check, and start the app’s local test services.
+
+npm install --save-dev firebase @firebase/rules-unit-testing
+firebase emulators:exec --only firestore --project demo-appointments "node --test tests/owner-access.test.mjs"
+firebase emulators:start --only auth,firestore --project demo-appointments
+
+Run the last command separately when checking the Flutter app. Use the same project ID in the test, emulator commands, and app configuration.
+
+Verified course plan date: 2026-11-04
+
+Offline-track clarification: Use Lesson 18 read-only rules for users/{uid}/appointments/{id}, not the Lesson 16 root collection or Lesson 24 validation rules. No live Firebase project is needed for this demo emulator check.

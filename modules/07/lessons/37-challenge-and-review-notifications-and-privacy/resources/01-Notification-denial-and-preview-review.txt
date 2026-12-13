@@ -1,0 +1,40 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 37: Challenge and review: Notifications and privacy
+Resource: Notification denial and preview review
+Purpose: Retain test conditions, observed outcomes, corrections, and retests without mistaking an undelivered notification for a safe preview.
+
+Device and operating-system version: __________
+App version or build identifier: __________
+Test account identifier, using a non-sensitive alias: __________
+Synthetic appointment identifier, using a non-sensitive alias: __________
+Synthetic private-field test value: TEST-PRIVATE-472
+
+DENIED-PERMISSION RUN
+How permission was denied: system dialog / app notification settings
+Observed notification setting: __________
+Sign-in observed: pass / fail / not observed; detail: __________
+Appointment list observed: pass / fail / not observed; detail: __________
+Detail and edit screens observed: pass / fail / not observed; detail: __________
+Save and server-confirmed state observed: pass / fail / not observed; detail: __________
+Saved record reopened: pass / fail / not observed; detail: __________
+Sign-out observed: pass / fail / not observed; detail: __________
+First failing action and exact observed behavior: __________
+
+PREVIEW RUN
+Notification setting enabled and observed: __________
+Message source: Firebase console / existing controlled sender / labeled simulation; specify: __________
+Message title and body inspected at source: __________
+Device delivery: received / not received / simulation only
+Notification shade title and body actually observed: __________
+Private appointment detail visible in preview, image, or other displayed text: yes / no / not observed; detail: __________
+Secure lock-screen result, if tested: __________
+Signed-out notification-tap result: signed-out route / private screen / other / not observed; detail: __________
+
+CORRECTION AND RETEST
+Affected code or message template: __________
+Change made: __________
+Same-condition retest and actual result: __________
+Outstanding failures or unobserved checks: __________
+
+Technical basis: On Android 13 and later, notification permission can be denied, and dismissing the prompt is not the same choice as denying it. ([developer.android.com](https://developer.android.com/develop/ui/compose/notifications/notification-permission?authuser=54&utm_source=openai)) Firebase notification messages can display their title and body while the app is in the background; the console maps its notification fields into the sent payload. ([firebase.google.com](https://firebase.google.com/docs/cloud-messaging/customize-messages/set-message-type?utm_source=openai)) Firebase Messaging documents separate handlers for opening a backgrounded app and launching a closed app from a notification. ([firebase.google.com](https://firebase.google.com/docs/cloud-messaging/flutter/receive-messages?utm_source=openai)) Android lock-screen visibility and Apple preview settings affect what a device shows, so inspect the message content as well as the displayed preview. ([developer.android.com](https://developer.android.com/reference/android/app/Notification?utm_source=openai))
+
+Verified course plan date: 2026-11-04

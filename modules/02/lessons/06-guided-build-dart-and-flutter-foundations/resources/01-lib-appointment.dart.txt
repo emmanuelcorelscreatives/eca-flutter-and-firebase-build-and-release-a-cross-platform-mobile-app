@@ -1,0 +1,24 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 6: Guided build: Dart and Flutter foundations
+Resource: lib/appointment.dart
+Purpose: Typed display model for one appointment.
+
+class Appointment {
+  const Appointment({
+    required this.id,
+    required this.service,
+    required this.customer,
+    required this.scheduledAt,
+    required this.address,
+    this.note,
+  });
+
+  final String id;
+  final String service;
+  final String customer;
+  final DateTime scheduledAt;
+  final String address;
+  final String? note;
+}
+
+
+Verified course plan date: 2026-11-04

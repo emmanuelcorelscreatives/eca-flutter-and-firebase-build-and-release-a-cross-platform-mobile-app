@@ -1,0 +1,63 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 2: Dart types and null safety
+Resource: Appointment display model
+Purpose: Copyable final DartPad example for practicing required and optional fields and readable fallbacks.
+
+class AppointmentDisplay {
+  final String id;
+  final String service;
+  final DateTime scheduledAt;
+  final String? technicianName;
+  final String? note;
+  final bool isConfirmed;
+
+  const AppointmentDisplay({
+    required this.id,
+    required this.service,
+    required this.scheduledAt,
+    this.technicianName,
+    this.note,
+    required this.isConfirmed,
+  });
+
+  String get technicianLabel {
+    final name = technicianName?.trim();
+    return name == null || name.isEmpty
+        ? 'Technician to be assigned'
+        : name;
+  }
+
+  String get noteLabel {
+    final text = note?.trim();
+    return text == null || text.isEmpty ? 'No note added' : text;
+  }
+}
+
+void main() {
+  final first = AppointmentDisplay(
+    id: 'A-104',
+    service: 'Boiler inspection',
+    scheduledAt: DateTime(2026, 11, 12, 9, 30),
+    isConfirmed: true,
+  );
+
+  final second = AppointmentDisplay(
+    id: 'A-105',
+    service: 'Filter replacement',
+    scheduledAt: DateTime(2026, 11, 13, 14),
+    technicianName: 'Amina',
+    note: 'Bring spare filter',
+    isConfirmed: false,
+  );
+
+  final List<AppointmentDisplay> appointments = [first, second];
+
+  for (final appointment in appointments) {
+    print('${appointment.id}: ${appointment.service}');
+    print('Starts: ${appointment.scheduledAt}');
+    print('Technician: ${appointment.technicianLabel}');
+    print('Note: ${appointment.noteLabel}');
+    print(appointment.isConfirmed ? 'Confirmed' : 'Not confirmed');
+  }
+}
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,105 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 49: Challenge and review: Capstone rollout package
+Resource: reviewer-check.txt
+Purpose: Copyable independent-review record; complete observed fields only during a real review.
+
+CAPSTONE REVIEW RECORD
+Review date: [enter]
+Reviewer: [enter]
+Package version: [enter]
+Source revision or archive identifier: [enter]
+Build identifier(s): [enter]
+Test device and operating-system version: [enter]
+Firebase test project and emulator configuration: [enter]
+Test-data reset procedure used: [enter]
+Synthetic account access method, excluding credentials: [enter]
+
+For each check, retain the original expected result. Add a dated rerun rather than overwriting an earlier observation.
+
+1. Core journey
+Starting conditions: [enter]
+Action: Sign in as synthetic account A; create a valid appointment named Review visit 2; open, edit, return, and check confirmation.
+Expected: [copy the package's specific claim]
+Observed: [leave blank until run]
+Evidence location: [enter after run]
+Disposition: [pass / fail / not run]
+
+2. Changed-input check
+Starting conditions: [enter]
+Action: Clear a field documented as required and attempt to save.
+Expected: Invalid change rejected with useful feedback; valid prior data retained.
+Observed: [leave blank until run]
+Evidence location: [enter after run]
+Disposition: [pass / fail / not run]
+
+3. Cross-account access
+Starting conditions: [enter]
+Action: Sign out of A; sign in as B; attempt the documented read or edit of A's record; inspect the matching backend rules test.
+Expected: B cannot read or change A's private record.
+App observation: [leave blank until run]
+Backend test observation and rules version: [leave blank until checked]
+Evidence location: [enter after run]
+Disposition: [pass / fail / not run]
+
+4. Interrupted edit and recovery
+Starting conditions and competing-update setup: [enter]
+Action: Follow the documented offline, interruption, restart, and reconnection steps.
+Expected local/pending/confirmed indicators and conflict policy: [copy package claim]
+Observed sequence and final value: [leave blank until run]
+Evidence location: [enter after run]
+Disposition: [pass / fail / not run]
+
+5. Notification denial and privacy
+Starting conditions: [enter]
+Action: Deny permission; repeat a core appointment action; inspect a controlled preview if supplied.
+Expected: Core use continues; preview follows the package's privacy claim.
+Observed: [leave blank until run]
+Evidence location, excluding private payloads: [enter after run]
+Disposition: [pass / fail / not run]
+
+Automated checks
+Source revision: [enter]
+Unit and widget command, target, actual result: [enter]
+Integration command, target, actual result or not run: [enter]
+Owner-allowed and other-user-denied rules tests, configuration, actual results: [enter]
+Native permission check recorded separately: [yes / no]
+
+Android readiness
+Source revision / app version / artifact / build log: [enter]
+Build observed: [yes / no / not run]
+Artifact installed and exercised: [yes / no / not run]
+Signing and rollout checks verified: [enter]
+Supported conclusion: [enter]
+
+IOS readiness
+Source revision / app version / archive or artifact: [enter]
+macOS, Xcode, signing, and test-device availability: [enter]
+Build observed: [yes / no / not run]
+Device journey observed: [yes / no / not run]
+Supported conclusion and remaining steps: [enter]
+
+Evidence navigation
+Identity and denied access: [filename or access method]
+Saved data and recovery: [filename or access method]
+Notification behavior: [filename or access method]
+Android release: [filename or access method]
+IOS readiness: [filename or access method]
+Support, privacy, and rollout: [filename or access method]
+
+Mismatch record
+Date / shortest reproduction steps / expected / actual / conflicting package claim: [enter]
+Correction owner / correction / dated rerun evidence: [enter]
+
+Course assessment: copy the five row names and criteria from your course rubric.
+Row 1 [actual rubric name]: [score] / 25
+Row 2 [actual rubric name]: [score] / 25
+Row 3 [actual rubric name]: [score] / 25
+Row 4 [actual rubric name]: [score] / 15
+Row 5 [actual rubric name]: [score] / 10
+Total: [sum] / 100; suggested pass comparison: [enter]
+Every course-specific acceptance condition checked separately: [enter]
+Unsafe access or unsupported conclusion still open: [yes / no]
+Final reviewer conclusion, dated: [enter]
+
+Official command and behavior references for checking the handoff: Flutter's command-line reference covers doctor, pub get, devices, and test. ([docs.flutter.dev](https://docs.flutter.dev/reference/flutter-cli?utm_source=openai)) Flutter documents running its integration tests on a target device and the native-interface limitation. ([docs.flutter.dev](https://docs.flutter.dev/testing/integration-tests?utm_source=openai)) Firebase documents emulator startup, rules-file configuration, and project identifiers. ([firebase.google.com](https://firebase.google.com/docs/emulator-suite/install_and_configure?hl=en&utm_source=openai)) Firebase documents the Android emulator's host address and Firestore rules testing. ([firebase.google.com](https://firebase.google.com/docs/emulator-suite/connect_auth?authuser=19&hl=en&utm_source=openai)) Flutter documents Android release bundles and the macOS/Xcode requirements for iOS releases. ([docs.flutter.dev](https://docs.flutter.dev/deployment/android?gclsrc=aw.ds&utm_source=openai))
+
+Verified course plan date: 2026-11-04

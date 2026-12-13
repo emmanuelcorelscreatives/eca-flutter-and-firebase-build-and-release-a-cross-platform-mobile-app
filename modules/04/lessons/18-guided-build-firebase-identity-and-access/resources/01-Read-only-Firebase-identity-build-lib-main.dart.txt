@@ -1,0 +1,199 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 18: Guided build: Firebase identity and access
+Resource: Read-only Firebase identity build — lib/main.dart
+Purpose: Runnable reference for the Firebase initialization, sign-in gate, owner-scoped appointment list, and sign-out behavior taught in this lesson.
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const AppointmentApp());
+}
+
+class AppointmentApp extends StatelessWidget {
+  const AppointmentApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Appointments',
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (snapshot.hasError) {
+            return const Scaffold(
+              body: Center(child: Text('Unable to check sign-in. Try again.')),
+            );
+          }
+          final user = snapshot.data;
+          if (user == null) return const SignInScreen();
+          return AppointmentListScreen(
+            key: ValueKey(user.uid),
+            uid: user.uid,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class SignInScreen extends StatefulWidget {
+  const SignInScreen({super.key});
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _message;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    if (_email.text.trim().isEmpty || _password.text.isEmpty) {
+      setState(() => _message = 'Enter an email and password.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _email.text.trim(),
+        password: _password.text,
+      );
+    } on FirebaseAuthException {
+      if (mounted) {
+        setState(() => _message = 'Sign-in failed. Check your test account details.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _message = 'Sign-in is unavailable. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
+              TextField(
+                controller: _password,
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                decoration: const InputDecoration(labelText: 'Password'),
+              ),
+              if (_message != null) Text(_message!),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _busy ? null : _signIn,
+                child: Text(_busy ? 'Signing in…' : 'Sign in'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key, required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context) {
+    final appointments = FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('appointments')
+        .snapshots();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Appointments'),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              try {
+                await FirebaseAuth.instance.signOut();
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Could not sign out. Try again.')),
+                  );
+                }
+              }
+            },
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: appointments,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text("Can't load appointments. Check access."),
+            );
+          }
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final docs = snapshot.data?.docs ?? [];
+          if (docs.isEmpty) {
+            return const Center(child: Text('No appointments for this account.'));
+          }
+          return ListView.builder(
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final title = docs[index].data()['title'];
+              return ListTile(
+                title: Text(title is String ? title : 'Untitled appointment'),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

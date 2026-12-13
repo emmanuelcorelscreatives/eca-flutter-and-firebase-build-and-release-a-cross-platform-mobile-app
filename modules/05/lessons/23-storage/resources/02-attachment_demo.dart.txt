@@ -1,0 +1,128 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 23: Storage
+Resource: attachment_demo.dart
+Purpose: Development-only Flutter panel for an existing appointment ID. Run the unauthorized upload before the owner's successful upload so the first denial tests ownership rather than the no-overwrite condition.
+
+import 'dart:io';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+
+class AttachmentDemo extends StatefulWidget {
+  const AttachmentDemo({super.key, required this.appointmentId});
+
+  // Pass the ID of an existing appointment owned by the first test account.
+  final String appointmentId;
+
+  @override
+  State<AttachmentDemo> createState() => _AttachmentDemoState();
+}
+
+class _AttachmentDemoState extends State<AttachmentDemo> {
+  static const int maxBytes = 256 * 1024;
+  bool busy = false;
+  String message = '';
+
+  Reference get attachmentRef => FirebaseStorage.instance.ref().child(
+    'appointments/${widget.appointmentId}/attachments/notes.txt',
+  );
+
+  Future<void> runUpload({required bool oversized}) async {
+    setState(() {
+      busy = true;
+      message = '';
+    });
+
+    try {
+      final directory = await getTemporaryDirectory();
+      final file = File('${directory.path}/attachment-demo.txt');
+      await file.writeAsString(
+        oversized ? 'A' * (maxBytes + 1) : 'Test attachment note\n',
+      );
+
+      final length = await file.length();
+      // Only the development-only oversized probe bypasses this local check.
+      if (!oversized && (length == 0 || length > maxBytes)) {
+        setState(() => message = 'Choose a nonempty file up to 256 KiB.');
+        return;
+      }
+
+      await attachmentRef.putFile(
+        file,
+        SettableMetadata(contentType: 'text/plain'),
+      );
+      setState(() => message = 'Attachment saved.');
+    } on FirebaseException catch (error) {
+      if (error.code == 'unauthorized') {
+        setState(() => message = oversized
+            ? 'This attachment exceeds 256 KiB.'
+            : 'You cannot add an attachment to this appointment.');
+      } else if (error.code == 'unauthenticated') {
+        setState(() => message = 'Sign in before adding an attachment.');
+      } else {
+        setState(() => message = 'Could not upload the attachment. Try again.');
+      }
+    } catch (_) {
+      setState(() => message = 'Could not prepare the attachment. Try again.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> readAttachment() async {
+    setState(() {
+      busy = true;
+      message = '';
+    });
+    try {
+      final bytes = await attachmentRef.getData(maxBytes);
+      setState(() => message = bytes == null
+          ? 'Attachment could not be read.'
+          : 'Read allowed: ${bytes.length} bytes.');
+    } on FirebaseException catch (error) {
+      if (error.code == 'unauthorized') {
+        setState(() => message = 'You cannot open this attachment.');
+      } else if (error.code == 'object-not-found') {
+        setState(() => message = 'No attachment has been added.');
+      } else {
+        setState(() => message = 'Could not open the attachment. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Attachment test')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Appointment: ${widget.appointmentId}'),
+            ElevatedButton(
+              onPressed: busy ? null : () => runUpload(oversized: false),
+              child: const Text('Try small upload'),
+            ),
+            ElevatedButton(
+              onPressed: busy ? null : () => runUpload(oversized: true),
+              child: const Text('Probe oversized upload'),
+            ),
+            ElevatedButton(
+              onPressed: busy ? null : readAttachment,
+              child: const Text('Try protected read'),
+            ),
+            if (busy) const CircularProgressIndicator(),
+            Text(message),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

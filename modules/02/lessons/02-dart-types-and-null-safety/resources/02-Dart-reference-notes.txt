@@ -1,0 +1,7 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 2: Dart types and null safety
+Resource: Dart reference notes
+Purpose: Reference for the language and DartPad behavior used in the example.
+
+DartPad's Dart snippet editor provides a browser-based place to edit and run this program. ([dart.dev](https://dart.dev/tools/dartpad?utm_source=openai)) Dart types are non-nullable by default; adding ? permits null. ([dart.dev](https://dart.dev/language/variables?utm_source=openai)) A required named constructor parameter must be supplied by the caller. ([dart.dev](https://dart.dev/language/functions?utm_source=openai)) The ?? operator supplies its right-hand value when its left-hand value is null, while ?. conditionally accesses a member. ([dart.dev](https://dart.dev/language/operators?utm_source=openai)) Accessing a member on a nullable value without handling null is rejected by null-safety analysis. ([dart.dev](https://dart.dev/null-safety/understanding-null-safety?utm_source=openai))
+
+Verified course plan date: 2026-11-04

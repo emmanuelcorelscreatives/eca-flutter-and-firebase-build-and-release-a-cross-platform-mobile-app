@@ -1,0 +1,16 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 45: Privacy and support
+Resource: example-behavior.txt
+Purpose: Illustrative behavior record to compare with each sentence of the demonstration draft.
+
+EXAMPLE APP BEHAVIOR RECORD — replace with facts from your build
+
+Sign-in: Email and password. The sign-in screen has a Reset password control.
+Appointments: A signed-in account can view its associated appointments. Saved fields are title, scheduled date and time, and optional notes.
+Attachments: A person may optionally add a file to an appointment. In this example, appointment and attachment access is limited to the signed-in account.
+Offline: Previously opened appointment data may remain available on the device. An offline change can appear as pending until it is sent; the app does not promise that every record is available offline.
+Notifications: The app has Settings > Notifications for appointment notifications. Device notification permission is separate. Appointments remain usable when notifications are off.
+Support: A monitored email process accepts help requests and account-deletion requests. The team replies with the outcome of a deletion request. Substitute and test the actual support address before sharing notes.
+Account deletion: This example build has no in-app deletion option. The support process assesses removal of the account, appointments, and attachments; a request is not itself confirmation of removal.
+Retention: No fixed retention period is specified in this example record. The support process can answer retention questions. Obtain a confirmed retention statement before publishing one.
+
+Verified course plan date: 2026-11-04

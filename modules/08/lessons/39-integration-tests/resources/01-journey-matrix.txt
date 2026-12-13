@@ -1,0 +1,23 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 39: Integration tests
+Resource: journey-matrix.txt
+Purpose: Record reproducible starting conditions and observable checks for the three integration journeys.
+
+Run date:
+Flutter version:
+Device ID and platform:
+Firebase project ID:
+Authentication emulator host and port:
+Firestore emulator host and port:
+Firestore rules file:
+Test command:
+
+Journey | Setup | UI action | Required observation | Actual result
+Sign-in | Fresh test account and owned appointment; app signed out | Enter fixture email and password; tap sign in | Owner's appointment appears; sign-in screen is no longer active |
+Edit | Signed in; fixture appointment loaded; Firestore connected | Open appointment; change title; save | Updated title appears in app and Source.server read returns updated title |
+Offline recovery | Updated appointment loaded while connected | Disable Firestore network; edit and save; re-enable network | Pending UI and hasPendingWrites while disconnected; confirmed UI and updated Source.server value after reconnection |
+
+Cleanup: Re-enable Firestore network; resolve queued writes; delete fixture appointment as owner; delete test account. Record any cleanup failure.
+First failing assertion and relevant test output:
+
+
+Verified course plan date: 2026-11-04

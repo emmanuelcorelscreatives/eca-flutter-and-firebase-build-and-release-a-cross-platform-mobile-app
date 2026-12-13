@@ -1,0 +1,74 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 48: Guided build: Capstone rollout package
+Resource: Capstone handover file templates
+Purpose: Copy these files into a sibling folder named capstone-handover; replace brackets with observed facts and remove inapplicable entries.
+
+START_HERE.md
+# Service-appointment app handover
+App purpose: [one sentence describing the implemented app]
+Source commit: [full commit; must match MANIFEST.md]
+App version: [pubspec.yaml version; must match MANIFEST.md]
+Platform deliverables: [Android artifact and status]; [iOS artifact or readiness status]
+Test environment: [emulator, device, and backend or Firebase emulator configuration actually used]
+Access: [role or team that can provide approved test accounts securely; no credentials here]
+Begin: Read MANIFEST.md, then follow the synthetic core journey below. Find recorded results in EVIDENCE.md.
+Core journey: Sign in with approved test account; open its list; create or select a synthetic appointment; edit a harmless field; save; observe local/pending/server-confirmed state where implemented; return; sign out.
+Negative journey: Attempt to save with an empty required title if that is a rule in this app. Record the feedback and whether the invalid value persisted. Restore a valid title and record the new outcome.
+If blocked: Record the step, environment, actual message with sensitive details removed, and follow-up owner. Never infer success.
+Evidence index: EVIDENCE.md
+Decisions: DECISIONS.md
+Release response: RECOVERY.md
+Support and privacy notes: [existing paths]
+
+MANIFEST.md
+# Build manifest
+Source repository: [repository identification without secrets]
+Source commit: [full git rev-parse HEAD output]
+Source working tree at build: [clean, or explain exactly why not]
+App version from pubspec.yaml: [value]
+Build date and time, with zone: [value]
+Flutter version and build environment: [observed values]
+Android build command: flutter build appbundle --release
+Signing record location and status: [path and verified status; no keys or passwords]
+Android artifact: artifacts/app.aab [only if produced and copied]
+Android SHA-256: [actual checksum]
+Android test records: [existing evidence entry identifiers]
+iOS artifact and test records: [actual existing paths, or none]
+iOS readiness: [remaining Mac/Xcode/signing/device/distribution steps, assigned owner]
+Backend and rules configuration identification: [safe project/environment identification and rules revision; no credentials]
+
+EVIDENCE.md
+# Stage-numbered evidence index
+For every entry: stage number and requirement; source commit; date and zone; environment and test data classification; command or action; expected observation; actual observation; PASS, FAIL, or BLOCKED; existing evidence path; correction and retest reference if applicable.
+01 — Starting brief and completion boundary: [entry or existing evidence path]
+02–07 — Dart and Flutter foundations: [entries or existing evidence paths]
+08–13 — Navigation, responsive layout, state, accessibility: [entries or existing evidence paths]
+14–19 — Identity and owner access: [two-account denied request, account contexts, rules revision, actual result, evidence path]
+20–25 — Protected cloud data and validation: [empty required-title attempt, feedback, correction, retest]
+26–31 — Offline and synchronization: [network-off condition, local/pending state, reconnection observation, conflict outcome]
+32–37 — Notifications and privacy: [permission denial and preview checks; label simulation separately from device delivery]
+38–43 — Tests and release builds: [unit/widget/integration commands and results; signing and platform build records]
+44–47 — Acceptance, support, rollout, recovery: [existing evidence and document paths]
+48 — Capstone package: [manifest, artifact, checksum verification, start-here walkthrough]
+Do not mark a range complete merely because it appears in this index. Add individual entries and real paths for the checks performed.
+
+DECISIONS.md
+# Decision record
+For each decision: choice; reason; relevant alternative; implemented behavior; evidence or code location; date and owner.
+Offline conflict policy: [actual choice and evidence]
+Pending-write meaning in the interface: [actual behavior and evidence]
+Notification preference behavior: [actual choice and evidence]
+Privacy and support notes: [implemented document paths and decision]
+
+RECOVERY.md
+# Release recovery and handover
+Affected app version and source commit: [match MANIFEST.md]
+Affected artifact checksum: [match MANIFEST.md]
+Rollout checks and monitoring: [existing plan path and signals]
+Authority to pause rollout: [named role or procedure]
+Immediate user and support communication route: [existing route]
+Prior failed-release response: [existing document path]
+Data compatibility with the previous app version: [known behavior and evidence, or exact check still required]
+Response steps: [link to the documented pause, diagnosis, correction, rebuild, retest, and resumption procedure]
+Recovery owner and handover contact: [roles and secure contact route]
+
+Verified course plan date: 2026-11-04

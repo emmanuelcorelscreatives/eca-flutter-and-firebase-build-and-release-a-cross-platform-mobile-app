@@ -1,0 +1,21 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 17: Emulator tests
+Resource: Run command and evidence record
+Purpose: Run the test against the intended rules file and retain expected-versus-observed evidence.
+
+Before running:
+- In firebase.json, verify that the firestore.rules setting names the existing firestore.rules file. Preserve other project settings.
+- Verify that the test's appointments paths and ownerUid field match that file.
+- Keep existing package.json if present; otherwise run: npm init -y
+- Install test dependencies: npm install --save-dev firebase-tools firebase @firebase/rules-unit-testing
+- Save the test file as rules-tests/appointments.cjs.
+
+Run from the directory containing firebase.json and firestore.rules:
+npx firebase emulators:exec --only firestore --project demo-appointments-access "node rules-tests/appointments.cjs"
+
+Record: rules-file revision __________  command exit status __________  terminal output location __________
+
+Compare each terminal row with its printed expected and observed values. An expected DENY passes only when the emulator returns a permission-denied result. Retain any FAIL row and its error; rerun the whole command after a correction.
+
+Verified course plan date: 2026-11-04
+
+Offline-track clarification: Use the matching Lesson 16 ownerUid rules, not Lesson 18 read-only rules or Lesson 24 strict revision rules. This suite has not been executed in the authoring environment; Java/emulator runtime remains a prerequisite.

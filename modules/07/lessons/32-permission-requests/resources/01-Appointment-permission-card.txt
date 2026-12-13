@@ -1,0 +1,120 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 32: Permission requests
+Resource: Appointment permission card
+Purpose: Reusable Flutter card for an optional, in-context notification permission request.
+
+Save as lib/appointment_permission_card.dart:
+
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+
+class AppointmentPermissionCard extends StatefulWidget {
+  const AppointmentPermissionCard({
+    super.key,
+    required this.request,
+  });
+
+  final Future<AuthorizationStatus> Function() request;
+
+  @override
+  State<AppointmentPermissionCard> createState() =>
+      _AppointmentPermissionCardState();
+}
+
+class _AppointmentPermissionCardState
+    extends State<AppointmentPermissionCard> {
+  bool _busy = false;
+  bool _postponed = false;
+  AuthorizationStatus? _status;
+  String? _error;
+
+  Future<void> _ask() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      final status = await widget.request();
+      if (!mounted) return;
+      setState(() {
+        _status = status;
+        _postponed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not check notification access. '
+            'Your appointments still work.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  String get _message {
+    if (_error != null) return _error!;
+    switch (_status) {
+      case AuthorizationStatus.authorized:
+        return 'Alerts are allowed for this device.';
+      case AuthorizationStatus.provisional:
+        return 'Notifications may arrive quietly on this device.';
+      case AuthorizationStatus.denied:
+      case AuthorizationStatus.deniedPermanently:
+        return 'Alerts are off. You can change notification '
+            'access in device settings.';
+      case AuthorizationStatus.notDetermined:
+        return 'No decision was recorded. You can try again later.';
+      case null:
+        return _postponed
+            ? 'You can enable alerts later. Your appointments still work.'
+            : 'Get an alert if this appointment changes. '
+                'You can still use appointments without alerts.';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canAsk = _status == null ||
+        _status == AuthorizationStatus.notDetermined;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Appointment alerts',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(_message),
+            if (canAsk) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilledButton(
+                    onPressed: _busy ? null : _ask,
+                    child: Text(_busy ? 'Checking…' : 'Enable alerts'),
+                  ),
+                  if (_status == null)
+                    TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _postponed = true),
+                      child: const Text('Not now'),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

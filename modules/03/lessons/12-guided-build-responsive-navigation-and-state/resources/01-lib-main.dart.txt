@@ -1,0 +1,357 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 12: Guided build: Responsive navigation and state
+Resource: lib/main.dart
+Purpose: Complete, dependency-free Flutter example for the four-screen local journey.
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MyApp());
+
+class Appointment {
+  const Appointment({
+    required this.id,
+    required this.title,
+    required this.time,
+    required this.note,
+  });
+
+  final String id;
+  final String title;
+  final String time;
+  final String note;
+
+  Appointment copyWith({String? title, String? note}) => Appointment(
+        id: id,
+        title: title ?? this.title,
+        time: time,
+        note: note ?? this.note,
+      );
+}
+
+class AppointmentStore extends ChangeNotifier {
+  bool isDemoSignedIn = false;
+
+  final List<Appointment> _appointments = [
+    const Appointment(
+      id: 'service-1',
+      title: 'Service visit',
+      time: 'Tuesday, 10:00 AM',
+      note: 'Check the heating system.',
+    ),
+    const Appointment(
+      id: 'service-2',
+      title: 'Follow-up call',
+      time: 'Thursday, 2:00 PM',
+      note: 'Review the service plan.',
+    ),
+  ];
+
+  List<Appointment> get appointments => List.unmodifiable(_appointments);
+
+  Appointment byId(String id) =>
+      _appointments.firstWhere((appointment) => appointment.id == id);
+
+  void enterDemo() {
+    isDemoSignedIn = true;
+    notifyListeners();
+  }
+
+  void update(String id, {required String title, required String note}) {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty) {
+      throw ArgumentError('Title must not be empty');
+    }
+    final index = _appointments.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      throw StateError('Appointment not found');
+    }
+    _appointments[index] = _appointments[index].copyWith(
+      title: cleanTitle,
+      note: note.trim(),
+    );
+    notifyListeners();
+  }
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final AppointmentStore _store = AppointmentStore();
+
+  @override
+  void dispose() {
+    _store.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Service appointments',
+        theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
+        home: ListenableBuilder(
+          listenable: _store,
+          builder: (context, child) => _store.isDemoSignedIn
+              ? AppointmentListScreen(store: _store)
+              : SignInScreen(store: _store),
+        ),
+      );
+}
+
+class SignInScreen extends StatelessWidget {
+  const SignInScreen({super.key, required this.store});
+
+  final AppointmentStore store;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Sign in')),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Service appointments',
+                          style: Theme.of(context).textTheme.headlineMedium),
+                      const SizedBox(height: 16),
+                      const Text('Demo only. No account is checked.'),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: store.enterDemo,
+                        child: const Text('Continue with demo'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key, required this.store});
+
+  final AppointmentStore store;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Appointments')),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => ListenableBuilder(
+                    listenable: store,
+                    builder: (context, child) {
+                      final items = store.appointments;
+                      return GridView.builder(
+                        itemCount: items.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount:
+                              constraints.maxWidth >= 650 ? 2 : 1,
+                          mainAxisExtent: 120,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                        ),
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          return Card(
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              title: Text(item.title),
+                              subtitle: Text(item.time),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.push<void>(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (context) => AppointmentDetailScreen(
+                                    store: store,
+                                    id: item.id,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class AppointmentDetailScreen extends StatelessWidget {
+  const AppointmentDetailScreen({
+    super.key,
+    required this.store,
+    required this.id,
+  });
+
+  final AppointmentStore store;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Appointment details')),
+        body: SafeArea(
+          child: ListenableBuilder(
+            listenable: store,
+            builder: (context, child) {
+              final item = store.byId(id);
+              return Center(
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(item.title,
+                              style: Theme.of(context).textTheme.headlineMedium),
+                          const SizedBox(height: 16),
+                          Text(item.time),
+                          const SizedBox(height: 16),
+                          Text(item.note.isEmpty ? 'No notes' : item.note),
+                          const SizedBox(height: 24),
+                          FilledButton(
+                            onPressed: () => Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (context) => AppointmentEditScreen(
+                                  store: store,
+                                  id: id,
+                                ),
+                              ),
+                            ),
+                            child: const Text('Edit appointment'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+}
+
+class AppointmentEditScreen extends StatefulWidget {
+  const AppointmentEditScreen({
+    super.key,
+    required this.store,
+    required this.id,
+  });
+
+  final AppointmentStore store;
+  final String id;
+
+  @override
+  State<AppointmentEditScreen> createState() => _AppointmentEditScreenState();
+}
+
+class _AppointmentEditScreenState extends State<AppointmentEditScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _title;
+  late final TextEditingController _note;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.store.byId(widget.id);
+    _title = TextEditingController(text: item.title);
+    _note = TextEditingController(text: item.note);
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    widget.store.update(
+      widget.id,
+      title: _title.text,
+      note: _note.text,
+    );
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Edit appointment')),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(widget.store.byId(widget.id).time),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _title,
+                          decoration: const InputDecoration(labelText: 'Title'),
+                          textInputAction: TextInputAction.next,
+                          validator: (value) => value == null || value.trim().isEmpty
+                              ? 'Enter a title'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _note,
+                          decoration: const InputDecoration(labelText: 'Notes'),
+                          maxLines: 3,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _save,
+                          child: const Text('Save'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Cancel'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+
+Verified course plan date: 2026-11-04

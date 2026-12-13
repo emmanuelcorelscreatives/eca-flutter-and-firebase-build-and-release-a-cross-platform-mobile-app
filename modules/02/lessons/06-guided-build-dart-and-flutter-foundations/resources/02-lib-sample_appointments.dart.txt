@@ -1,0 +1,41 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 6: Guided build: Dart and Flutter foundations
+Resource: lib/sample_appointments.dart
+Purpose: Four local records for the populated list demonstration.
+
+import 'appointment.dart';
+
+final List<Appointment> sampleAppointments = List.unmodifiable(<Appointment>[
+  Appointment(
+    id: 'A-101',
+    service: 'Heating tune-up',
+    customer: 'Alex Rivera',
+    scheduledAt: DateTime(2026, 11, 12, 9, 30),
+    address: '18 Willow Street',
+    note: 'Use the side entrance.',
+  ),
+  Appointment(
+    id: 'A-102',
+    service: 'Sink repair',
+    customer: 'Morgan Lee',
+    scheduledAt: DateTime(2026, 11, 13, 11, 0),
+    address: '42 Cedar Avenue',
+  ),
+  Appointment(
+    id: 'A-103',
+    service: 'Electrical inspection',
+    customer: 'Sam Patel',
+    scheduledAt: DateTime(2026, 11, 16, 14, 15),
+    address: '7 Harbor Road',
+    note: 'Call when you arrive.',
+  ),
+  Appointment(
+    id: 'A-104',
+    service: 'Window fitting',
+    customer: 'Jordan Kim',
+    scheduledAt: DateTime(2026, 11, 17, 8, 45),
+    address: '63 Maple Lane',
+  ),
+]);
+
+
+Verified course plan date: 2026-11-04

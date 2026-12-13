@@ -1,0 +1,11 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 28: Conflict handling
+Resource: Implementation reading notes
+Purpose: Technical references for applying the decision record in a Firestore-backed app.
+
+□ Account for Firestore’s last-write-wins behavior when multiple offline changes to the same document synchronize. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/enable-offline?utm_source=openai))
+□ Use an atomic transaction for an online decision that reads the current document and conditionally writes it. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/transactions?utm_source=openai))
+□ Recheck the editor’s original base revision if Firestore reruns the transaction after a concurrent change. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/transactions?utm_source=openai))
+□ Treat an offline transaction failure separately from a confirmed revision conflict. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/transactions?utm_source=openai))
+□ Save the written policy file explicitly in Visual Studio Code. ([code.visualstudio.com](https://code.visualstudio.com/docs/editing/codebasics?utm_source=openai))
+
+Verified course plan date: 2026-11-04

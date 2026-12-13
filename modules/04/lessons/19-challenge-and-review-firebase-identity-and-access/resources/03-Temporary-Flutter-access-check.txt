@@ -1,0 +1,36 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 19: Challenge and review: Firebase identity and access
+Resource: Temporary Flutter access check
+Purpose: Make a server-only foreign-document request from a signed-in debug app screen; remove it afterward.
+
+Add the needed imports from package:flutter/foundation.dart, package:firebase_auth/firebase_auth.dart, and package:cloud_firestore/cloud_firestore.dart. Place this widget in the children of an existing screen with a Scaffold. Replace all three placeholder values with controlled test IDs. Adapt the document path if your app uses another protected path.
+
+if (kDebugMode)
+  TextButton(
+    onPressed: () async {
+      const expectedAUid = 'PASTE_USER_A_UID';
+      const otherUid = 'PASTE_USER_B_UID';
+      const otherDocId = 'PASTE_USER_B_DOCUMENT_ID';
+      if (FirebaseAuth.instance.currentUser?.uid != expectedAUid) return;
+
+      String outcome;
+      try {
+        final snapshot = await FirebaseFirestore.instance
+            .doc('users/$otherUid/appointments/$otherDocId')
+            .get(const GetOptions(source: Source.server));
+        outcome = snapshot.exists ? 'UNSAFE: readable' : 'No document at path';
+      } on FirebaseException catch (error) {
+        outcome = error.code == 'permission-denied'
+            ? 'Access denied'
+            : 'Request error: ${error.code}';
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(outcome)),
+      );
+    },
+    child: const Text('Check access'),
+  ),
+
+Only a confirmed permission-denied result meets the cross-user app check. Remove this widget and the pasted IDs once the review is complete.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,79 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 7: Challenge and review: Dart and Flutter foundations
+Resource: Empty-state reference implementation
+Purpose: A small, complete reference for comparing the Stage 1 fixture and both appointment-list branches without adding another screen.
+
+File: lib/main.dart
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(const AppointmentApp());
+
+class Appointment {
+  const Appointment({required this.title, required this.dateLabel});
+
+  final String title;
+  final String dateLabel;
+}
+
+// Final saved challenge fixture. For the populated check, temporarily
+// replace [] with the two Appointment entries shown below.
+const List<Appointment> stageAppointments = <Appointment>[];
+
+// Populated-check entries:
+// Appointment(title: 'Sink repair', dateLabel: 'Tuesday, 10:00 AM'),
+// Appointment(title: 'Boiler inspection', dateLabel: 'Thursday, 2:00 PM'),
+
+class AppointmentApp extends StatelessWidget {
+  const AppointmentApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      title: 'Service appointments',
+      home: AppointmentListScreen(appointments: stageAppointments),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key, required this.appointments});
+
+  final List<Appointment> appointments;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: appointments.isEmpty
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'No appointments yet.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : ListView.builder(
+              itemCount: appointments.length,
+              itemBuilder: (context, index) {
+                final appointment = appointments[index];
+                return ListTile(
+                  title: Text(appointment.title),
+                  subtitle: Text(appointment.dateLabel),
+                );
+              },
+            ),
+    );
+  }
+}
+
+To perform the populated check, replace the empty fixture declaration with:
+const List<Appointment> stageAppointments = <Appointment>[
+  Appointment(title: 'Sink repair', dateLabel: 'Tuesday, 10:00 AM'),
+  Appointment(title: 'Boiler inspection', dateLabel: 'Thursday, 2:00 PM'),
+];
+
+Keep your existing Stage 1 components if they already do this job; the reference shows the fixture and the conditional in one place.
+
+Verified course plan date: 2026-11-04

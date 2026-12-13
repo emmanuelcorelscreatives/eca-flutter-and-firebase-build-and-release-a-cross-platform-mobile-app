@@ -1,0 +1,107 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 33: Push handling
+Resource: Push routing reference
+Purpose: A compact code reference for wiring the three message entry paths into the existing Flutter app.
+
+Add firebase_messaging to the existing Firebase-enabled Flutter project:
+flutter pub add firebase_messaging
+
+In the existing app entry file, add the imports required by your project:
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+import 'firebase_options.dart';
+
+Place this function at file scope, not inside a widget:
+@pragma('vm:entry-point')
+Future<void> pushBackground(RemoteMessage message) async {
+  // Initialize here before using any other Firebase service in this callback.
+  // This example performs no UI navigation or private-record processing.
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+}
+
+In the existing main() function, after its normal Firebase initialization and before runApp(...), register:
+FirebaseMessaging.onBackgroundMessage(pushBackground);
+
+Attach these keys to the existing MaterialApp; retain its existing routes and screens:
+final navigatorKey = GlobalKey<NavigatorState>();
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+MaterialApp(
+  navigatorKey: navigatorKey,
+  scaffoldMessengerKey: messengerKey,
+  // Keep the existing sign-in and appointment-list route definitions.
+)
+
+Create one PushRouting instance in the long-lived app shell, call start() once after its first frame, and call dispose() when that shell is disposed. The example assumes the existing route names are /sign-in and /appointments; use the names defined in your app.
+
+class PushRouting {
+  PushRouting(this.navigatorKey, this.messengerKey);
+
+  final GlobalKey<NavigatorState> navigatorKey;
+  final GlobalKey<ScaffoldMessengerState> messengerKey;
+  StreamSubscription<RemoteMessage>? foreground;
+  StreamSubscription<RemoteMessage>? opened;
+
+  Future<void> start() async {
+    foreground = FirebaseMessaging.onMessage.listen((message) {
+      if (message.data['screen'] != 'appointments') return;
+      messengerKey.currentState?.showMaterialBanner(
+        MaterialBanner(
+          content: const Text('Appointment updates are available'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                messengerKey.currentState?.hideCurrentMaterialBanner();
+                unawaited(openAppointments());
+              },
+              child: const Text('Open'),
+            ),
+          ],
+        ),
+      );
+    });
+
+    opened = FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      unawaited(openFromMessage(message));
+    });
+
+    final initial = await FirebaseMessaging.instance.getInitialMessage();
+    if (initial != null) await openFromMessage(initial);
+  }
+
+  Future<void> openFromMessage(RemoteMessage message) async {
+    if (message.data['screen'] != 'appointments') return;
+    await openAppointments();
+  }
+
+  Future<void> openAppointments() async {
+    final user = await FirebaseAuth.instance.authStateChanges().first;
+    final destination = user == null ? '/sign-in' : '/appointments';
+    navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      destination,
+      (route) => false,
+    );
+  }
+
+  Future<void> dispose() async {
+    await foreground?.cancel();
+    await opened?.cancel();
+  }
+}
+
+Example app-shell setup, where routing is an instance field initialized with the MaterialApp keys:
+@override
+void initState() {
+  super.initState();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) unawaited(routing.start());
+  });
+}
+
+Keep the existing appointment-list fetch and authorization checks. A notification supplies only a permitted destination value, never access to a record.
+
+Verified course plan date: 2026-11-04

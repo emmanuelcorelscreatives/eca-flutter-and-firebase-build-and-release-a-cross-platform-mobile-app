@@ -1,0 +1,132 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 26: Local cache
+Resource: Cache-check screen
+Purpose: Temporary Flutter screen for comparing one server-loaded appointment, one unvisited appointment, and a filtered local query using the app’s existing protected collection reference.
+
+Save as lib/cache_check_screen.dart. Present this screen immediately after signing in with a synthetic test account, before the normal appointment list attaches a listener. Pass the app’s existing CollectionReference<Map<String, dynamic>> for that account and the real document IDs of two synthetic appointments. Confirm both records exist from another signed-in test client. Use a fresh emulator installation if this emulator has previously received B. Remove this diagnostic screen from the release app.
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+class CacheCheckScreen extends StatefulWidget {
+  const CacheCheckScreen({
+    super.key,
+    required this.appointments,
+    required this.aId,
+    required this.bId,
+  });
+
+  final CollectionReference<Map<String, dynamic>> appointments;
+  final String aId;
+  final String bId;
+
+  @override
+  State<CacheCheckScreen> createState() => _CacheCheckScreenState();
+}
+
+class _CacheCheckScreenState extends State<CacheCheckScreen> {
+  bool busy = false;
+  String status = 'Firestore client connected';
+  String onlineA = 'A has not been loaded here';
+  String cachedA = 'A cache not inspected';
+  String cachedB = 'B cache not inspected';
+  String localView = 'Local view not inspected';
+
+  Future<void> run(Future<void> Function() action) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await action();
+    } catch (error) {
+      if (mounted) setState(() => status = 'Operation failed: $error');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> loadA() async {
+    final snapshot = await widget.appointments.doc(widget.aId).get(
+      const GetOptions(source: Source.server),
+    );
+    if (!snapshot.exists) {
+      throw StateError('A does not exist on the server');
+    }
+    if (!mounted) return;
+    setState(() {
+      onlineA = 'A from server (${snapshot.id}): ${snapshot.data()}';
+      status = 'Server read of A completed';
+    });
+  }
+
+  Future<void> disconnect() async {
+    await FirebaseFirestore.instance.disableNetwork();
+    if (mounted) setState(() => status = 'Firestore client disconnected');
+  }
+
+  Future<String> cachedDocument(String id, String label) async {
+    try {
+      final snapshot = await widget.appointments.doc(id).get(
+        const GetOptions(source: Source.cache),
+      );
+      if (!snapshot.exists) return '$label: not available in this cache';
+      return '$label from cache (${snapshot.id}): ${snapshot.data()}';
+    } on FirebaseException {
+      return '$label: not available in this cache';
+    }
+  }
+
+  Future<void> inspect() async {
+    final a = await cachedDocument(widget.aId, 'A');
+    final b = await cachedDocument(widget.bId, 'B');
+    final local = await widget.appointments
+        .where(FieldPath.documentId, isEqualTo: widget.bId)
+        .get(const GetOptions(source: Source.cache));
+    if (!mounted) return;
+    setState(() {
+      cachedA = a;
+      cachedB = b;
+      localView = 'Local view matching B: ${local.docs.length}';
+    });
+  }
+
+  Future<void> reconnect() async {
+    await FirebaseFirestore.instance.enableNetwork();
+    if (mounted) setState(() => status = 'Firestore client connected');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cache check')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(status),
+          ElevatedButton(
+            onPressed: busy ? null : () => run(loadA),
+            child: const Text('Load A online'),
+          ),
+          Text(onlineA),
+          ElevatedButton(
+            onPressed: busy ? null : () => run(disconnect),
+            child: const Text('Disconnect Firestore'),
+          ),
+          ElevatedButton(
+            onPressed: busy ? null : () => run(inspect),
+            child: const Text('Inspect cache'),
+          ),
+          Text(cachedA),
+          Text(cachedB),
+          Text(localView),
+          ElevatedButton(
+            onPressed: busy ? null : () => run(reconnect),
+            child: const Text('Reconnect Firestore'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+If an operation fails, read the displayed error and correct the test setup rather than treating that error as a cache observation. This screen prints document fields, so use synthetic appointments only.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,253 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 13: Challenge and review: Responsive navigation and state
+Resource: Stage 2 edit-return review
+Purpose: Runnable local fixture, deliberate failing-pass change, correction, and observation worksheet.
+
+Use this in the Flutter project from the preceding lesson. Replace lib/main.dart with the code below. For the first review pass only, change `_items[index] = updated;` to `_items.add(updated);` inside `AppointmentStore.replace`. Run the app and record what you actually see. Restore `_items[index] = updated;`, stop the app, run it again, and repeat the review from a fresh fixture.
+
+lib/main.dart
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const AppointmentApp());
+
+class Appointment {
+  const Appointment({
+    required this.id,
+    required this.title,
+    required this.time,
+  });
+
+  final String id;
+  final String title;
+  final String time;
+
+  Appointment withTime(String newTime) => Appointment(
+        id: id,
+        title: title,
+        time: newTime,
+      );
+}
+
+class AppointmentStore extends ChangeNotifier {
+  final List<Appointment> _items = [
+    const Appointment(
+      id: 'visit-104',
+      title: 'Air conditioner check',
+      time: '09:00',
+    ),
+    const Appointment(
+      id: 'visit-205',
+      title: 'Water heater inspection',
+      time: '14:00',
+    ),
+  ];
+
+  List<Appointment> get items => List.unmodifiable(_items);
+
+  Appointment byId(String id) =>
+      _items.lastWhere((item) => item.id == id);
+
+  void replace(Appointment updated) {
+    final index = _items.indexWhere((item) => item.id == updated.id);
+    if (index == -1) {
+      throw StateError('Unknown appointment ${updated.id}');
+    }
+    _items[index] = updated;
+    notifyListeners();
+  }
+}
+
+class AppointmentApp extends StatefulWidget {
+  const AppointmentApp({super.key});
+
+  @override
+  State<AppointmentApp> createState() => _AppointmentAppState();
+}
+
+class _AppointmentAppState extends State<AppointmentApp> {
+  final AppointmentStore store = AppointmentStore();
+  bool enteredDemo = false;
+
+  @override
+  void dispose() {
+    store.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: enteredDemo
+          ? AppointmentListScreen(store: store)
+          : Scaffold(
+              appBar: AppBar(title: const Text('Local demo')),
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => setState(() => enteredDemo = true),
+                  child: const Text('Continue with local demo'),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key, required this.store});
+
+  final AppointmentStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: ListenableBuilder(
+        listenable: store,
+        builder: (context, child) => ListView(
+          children: [
+            for (final item in store.items)
+              ListTile(
+                title: Text(item.title),
+                subtitle: Text(item.time),
+                onTap: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AppointmentDetailScreen(
+                        store: store,
+                        id: item.id,
+                      ),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentDetailScreen extends StatelessWidget {
+  const AppointmentDetailScreen({
+    super.key,
+    required this.store,
+    required this.id,
+  });
+
+  final AppointmentStore store;
+  final String id;
+
+  Future<void> edit(BuildContext context, Appointment appointment) async {
+    final updated = await Navigator.of(context).push<Appointment>(
+      MaterialPageRoute<Appointment>(
+        builder: (_) => AppointmentEditScreen(appointment: appointment),
+      ),
+    );
+    if (!context.mounted || updated == null) return;
+    store.replace(updated);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointment detail')),
+      body: ListenableBuilder(
+        listenable: store,
+        builder: (context, child) {
+          final appointment = store.byId(id);
+          return Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(appointment.title),
+                Text('Time: ${appointment.time}'),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => edit(context, appointment),
+                  child: const Text('Edit'),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class AppointmentEditScreen extends StatefulWidget {
+  const AppointmentEditScreen({super.key, required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  State<AppointmentEditScreen> createState() =>
+      _AppointmentEditScreenState();
+}
+
+class _AppointmentEditScreenState extends State<AppointmentEditScreen> {
+  late final TextEditingController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = TextEditingController(text: widget.appointment.time);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void save() {
+    final value = controller.text.trim();
+    if (value.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a time')),
+      );
+      return;
+    }
+    Navigator.of(context).pop(widget.appointment.withTime(value));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit appointment')),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(labelText: 'Time'),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: save, child: const Text('Save')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+Run in the project directory:
+```
+flutter analyze
+flutter run
+```
+
+Observation worksheet — fill from your own run:
+Fixture at start: visit-104 / 09:00; visit-205 / 14:00; row count: ____
+First saved input for visit-104: 10:30
+Deliberate failing pass — route after Save: ____; detail time: ____; list rows and times: ____; row count: ____
+Correction made in AppointmentStore.replace: ____
+Fresh run after correction — route after Save: ____; detail time: ____; list rows and times: ____; row count: ____
+Cancel pass — entered 11:15 and used Back; detail time: ____; list time: ____
+Second Save pass — entered 11:15; detail time: ____; list time: ____; row count: ____
+Any difference from the expected route or values, and the change made in response: ____
+
+Verified course plan date: 2026-11-04

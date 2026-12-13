@@ -1,0 +1,185 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 22: Transactions
+Resource: transaction_demo.dart
+Purpose: A guarded Firestore status update and a small Flutter page that demonstrates two edit intentions based on one loaded appointment revision.
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+// Pass an authorized appointment document reference from your existing
+// authenticated edit screen. Use status values accepted by your app.
+Future<bool> guardedStatusUpdate({
+  required DocumentReference<Map<String, dynamic>> appointment,
+  required int expectedRevision,
+  required String nextStatus,
+}) {
+  return FirebaseFirestore.instance.runTransaction<bool>((transaction) async {
+    final snapshot = await transaction.get(appointment);
+    final data = snapshot.data();
+    if (data == null) {
+      throw StateError('Appointment no longer exists.');
+    }
+
+    final current = data['revision'];
+    if (current is! int) {
+      throw StateError('Appointment revision is missing.');
+    }
+    if (current != expectedRevision) {
+      return false; // No write was scheduled.
+    }
+
+    transaction.update(appointment, {
+      'status': nextStatus,
+      'revision': current + 1,
+    });
+    return true;
+  });
+}
+
+class TransactionDemoPage extends StatefulWidget {
+  const TransactionDemoPage({super.key, required this.appointment});
+
+  final DocumentReference<Map<String, dynamic>> appointment;
+
+  @override
+  State<TransactionDemoPage> createState() => _TransactionDemoPageState();
+}
+
+class _TransactionDemoPageState extends State<TransactionDemoPage> {
+  int? _expectedRevision;
+  int? _displayRevision;
+  String? _status;
+  String _feedback = 'Loading test appointment...';
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _busy = true);
+    try {
+      final snapshot = await widget.appointment.get(
+        const GetOptions(source: Source.server),
+      );
+      final data = snapshot.data();
+      final revision = data?['revision'];
+      final status = data?['status'];
+      if (revision is! int || status is! String) {
+        throw StateError('Test appointment needs status and revision.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _expectedRevision = revision;
+        _displayRevision = revision;
+        _status = status;
+        _feedback = 'Loaded from server. Ready to try both edits.';
+      });
+    } on FirebaseException {
+      if (!mounted) return;
+      setState(() {
+        _expectedRevision = null;
+        _feedback = 'Could not load the appointment. Check access and connection.';
+      });
+    } on StateError catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _expectedRevision = null;
+        _feedback = error.message.toString();
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _compete() async {
+    final expected = _expectedRevision;
+    if (expected == null) return;
+    setState(() {
+      _busy = true;
+      _expectedRevision = null; // Require an explicit refresh after this try.
+      _feedback = 'Checking both edits...';
+    });
+    try {
+      final first = await guardedStatusUpdate(
+        appointment: widget.appointment,
+        expectedRevision: expected,
+        nextStatus: 'confirmed',
+      );
+      final second = await guardedStatusUpdate(
+        appointment: widget.appointment,
+        expectedRevision: expected,
+        nextStatus: 'cancelled',
+      );
+      final latest = await widget.appointment.get(
+        const GetOptions(source: Source.server),
+      );
+      final data = latest.data();
+      final revision = data?['revision'];
+      final status = data?['status'];
+      if (revision is! int || status is! String) {
+        throw StateError('Appointment cannot be displayed.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _displayRevision = revision;
+        _status = status;
+        _feedback = 'First: ${first ? 'saved' : 'not saved; changed'}; '
+            'second: ${second ? 'saved' : 'not saved; changed'}. '
+            'Refresh before another edit.';
+      });
+    } on FirebaseException {
+      if (!mounted) return;
+      setState(() {
+        _feedback = 'Save or server check failed. Nothing is marked saved; '
+            'refresh to check the appointment.';
+      });
+    } on StateError catch (error) {
+      if (!mounted) return;
+      setState(() => _feedback = error.message.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointment transaction')),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Status: ${_status ?? 'not loaded'}'),
+            Text('Revision: ${_displayRevision?.toString() ?? 'not loaded'}'),
+            const SizedBox(height: 16),
+            Text(_feedback),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _busy ? null : _refresh,
+              child: const Text('Refresh'),
+            ),
+            ElevatedButton(
+              onPressed: _busy || _expectedRevision == null ? null : _compete,
+              child: const Text('Try competing edits'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// From your existing authenticated edit screen, pass its appointment reference:
+// Navigator.of(context).push(
+//   MaterialPageRoute(
+//     builder: (_) => TransactionDemoPage(appointment: appointmentRef),
+//   ),
+// );
+// Replace appointmentRef with that screen's existing document-reference variable.
+// The test appointment must already have a permitted status and integer revision.
+// All other status writers participating in this scheme must advance revision.
+
+Verified course plan date: 2026-11-04

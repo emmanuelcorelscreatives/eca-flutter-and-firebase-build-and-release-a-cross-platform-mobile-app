@@ -1,0 +1,66 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 46: Staged rollout
+Resource: rollout-plan.txt
+Purpose: Adapt the demonstrated gates to a real candidate and record a separate decision for each platform.
+
+PROPOSAL — service-appointment app update
+Candidate version and build: ___
+Release date: unset until approved
+
+PRE-RELEASE CHECKS
+[ ] Android candidate identity matches test evidence. Build: ___
+[ ] iOS candidate identity matches test evidence, or iOS readiness only. Build/status: ___
+[ ] Sign-in, list, create, edit, and sign-out pass on each eligible candidate.
+[ ] Offline edit, reconnect, and reopen produce the intended confirmed result.
+[ ] Notification denial preserves core use.
+[ ] One synthetic test account cannot access another account's appointments.
+[ ] Notification previews contain no private appointment content.
+For every check, record platform, device, date, build, result, and evidence location: ___
+
+OWNERS
+Release lead: ___ — confirm candidate identity and approve each gate.
+Test owner: ___ — run controlled journeys and record evidence.
+App owner: ___ — inspect stability and save failures.
+Support owner: ___ — review version-tagged report patterns without private payloads.
+Rule: No recorded approval means no expansion. Missing evidence leaves a check open.
+
+ANDROID UPDATE PATH
+Internal testing → pre-release approval → proposed production 5% → gate review → proposed 20% → gate review → 100%.
+At each proposed expansion: observe for at least 24 hours and record release-lead approval.
+For a first publication, use testing and approval gates and make a separate launch decision; do not assume a production staged percentage is available.
+
+IOS UPDATE PATH
+If an eligible update and store access are available: TestFlight → pre-release approval → seven-day phased release for automatic updates, with a review each day.
+The phased-release percentages are platform-controlled. Manual downloads remain possible.
+If there is no eligible build or access: iOS readiness review only. Do not infer an iOS release from Android progress.
+
+MONITORING AT EACH GATE
+Stability — Android vitals and available iOS version-specific crash information. Record version, date range, affected users, and comparison where meaningful.
+Appointment work — controlled sign-in, save, reopen, and reconnect outcomes on the candidate.
+Privacy — cross-account access and notification-preview findings.
+Support — report count by version and symptom, without appointment or identity payloads.
+
+PAUSE TRIGGERS — EXAMPLE POLICY
+During each 24-hour gate, run 20 controlled appointment-save journeys across available target devices, including at least one reconnection journey. Record attempts and failed confirmed results.
+Pause expansion if 2 or more of 20 controlled saves fail to produce the intended confirmed result.
+Pause immediately for one verified cross-account disclosure, one verified loss of a previously confirmed change, or private appointment content in a notification preview.
+Pause for 2 reproducible crashes in the same core journey.
+Inspect any troubling report even when it does not meet a numerical trigger.
+If version-specific data is missing or too sparse to assess, hold rather than call it a pass. Set the next review within 24 hours, or earlier for a serious report.
+
+GATE DECISION RECORD — COPY FOR EACH PLATFORM AND STAGE
+Platform / stage / candidate build: ___
+Observation start and end: ___
+Controlled saves attempted / failed: ___ / ___
+Reconnection result: ___
+Stability signal, affected users, date range, prior-version comparison: ___
+Privacy and support findings: ___
+Required checks complete? ___
+Decision — advance / hold / pause: ___
+Decision owner and time: ___
+Reason and evidence location: ___
+Next review time, if held: ___
+
+EXAMPLE DECISION ONLY
+Android proposed 5% gate; 20 controlled saves attempted; 2 failed after a reported confirmation. Decision: pause; do not advance to 20%. This example is not an observed release result. Halting further distribution does not remove the version from devices that already received it.
+
+Verified course plan date: 2026-11-04

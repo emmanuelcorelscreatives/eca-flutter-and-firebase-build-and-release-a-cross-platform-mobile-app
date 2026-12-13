@@ -1,0 +1,8 @@
+{
+  "classification": "training_fixture",
+  "source_commit": "db4afe12f0a2358d54a23a01556080531ccaef29",
+  "scope": "in_memory_simulation",
+  "id": "notification_choice",
+  "expected": "Denied permission blocks preview; core edit remains available",
+  "observed": "Denied permission blocks preview; core edit remains available"
+}

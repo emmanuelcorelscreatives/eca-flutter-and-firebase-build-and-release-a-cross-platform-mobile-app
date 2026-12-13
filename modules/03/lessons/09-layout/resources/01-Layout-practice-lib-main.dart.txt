@@ -1,0 +1,309 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 9: Layout
+Resource: Layout practice — lib/main.dart
+Purpose: A self-contained Flutter layout preview with sample appointments and all four screens. Replace lib/main.dart in a practice copy, then run flutter run -d chrome from the project directory.
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: SignInScreen()));
+
+class Appointment {
+  const Appointment(this.title, this.time, this.place, this.note);
+  final String title;
+  final String time;
+  final String place;
+  final String note;
+}
+
+const appointments = [
+  Appointment('Heating check', 'Tuesday, 10:30 AM', '18 Cedar Street',
+      'Technician will inspect the heating system and explain the findings.'),
+  Appointment('Window repair', 'Wednesday, 2:00 PM', '42 Maple Avenue',
+      'Inspect the bedroom window and confirm the replacement part.'),
+  Appointment('Water heater visit', 'Friday, 9:15 AM', '7 Brook Lane',
+      'Check the water heater and review the service options.'),
+];
+
+// Measures the available body width. The same body can also scroll vertically.
+class LayoutPage extends StatelessWidget {
+  const LayoutPage({super.key, required this.content});
+  final Widget Function(BuildContext context, bool wide) content;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 700;
+          return SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: content(context, wide),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class SignInScreen extends StatelessWidget {
+  const SignInScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sign in')),
+      body: LayoutPage(
+        content: (context, wide) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Appointment layout preview',
+                    style: TextStyle(fontSize: 24)),
+                const SizedBox(height: 20),
+                const TextField(decoration: InputDecoration(labelText: 'Email')),
+                const SizedBox(height: 12),
+                const TextField(
+                  obscureText: true,
+                  decoration: InputDecoration(labelText: 'Password'),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AppointmentListScreen(),
+                    ),
+                  ),
+                  child: const Text('Open appointment preview'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = [for (final item in appointments) AppointmentCard(item: item)];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: LayoutPage(
+        content: (context, wide) => wide
+            ? Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final card in cards)
+                    SizedBox(width: 320, child: card),
+                ],
+              )
+            : Column(
+                children: [
+                  for (final card in cards) ...[
+                    card,
+                    const SizedBox(height: 12),
+                  ],
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class AppointmentCard extends StatelessWidget {
+  const AppointmentCard({super.key, required this.item});
+  final Appointment item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(item.time),
+            Text(item.place),
+            const SizedBox(height: 12),
+            FilledButton.tonal(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AppointmentDetailScreen(item: item),
+                ),
+              ),
+              child: const Text('View details'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppointmentDetailScreen extends StatelessWidget {
+  const AppointmentDetailScreen({super.key, required this.item});
+  final Appointment item;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.title, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 12),
+            Text(item.time),
+          ],
+        ),
+      ),
+    );
+    final information = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Place: ${item.place}'),
+            const SizedBox(height: 12),
+            Text(item.note),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AppointmentEditScreen(item: item),
+                ),
+              ),
+              child: const Text('Edit appointment'),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointment details')),
+      body: LayoutPage(
+        content: (context, wide) => wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: summary),
+                  const SizedBox(width: 12),
+                  Expanded(child: information),
+                ],
+              )
+            : Column(children: [summary, information]),
+      ),
+    );
+  }
+}
+
+class AppointmentEditScreen extends StatefulWidget {
+  const AppointmentEditScreen({super.key, required this.item});
+  final Appointment item;
+
+  @override
+  State<AppointmentEditScreen> createState() => _AppointmentEditScreenState();
+}
+
+class _AppointmentEditScreenState extends State<AppointmentEditScreen> {
+  late final TextEditingController title;
+  late final TextEditingController time;
+  late final TextEditingController place;
+  late final TextEditingController note;
+
+  @override
+  void initState() {
+    super.initState();
+    title = TextEditingController(text: widget.item.title);
+    time = TextEditingController(text: widget.item.time);
+    place = TextEditingController(text: widget.item.place);
+    note = TextEditingController(text: widget.item.note);
+  }
+
+  @override
+  void dispose() {
+    title.dispose();
+    time.dispose();
+    place.dispose();
+    note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final firstGroup = Column(
+      children: [
+        TextField(controller: title,
+            decoration: const InputDecoration(labelText: 'Title')),
+        const SizedBox(height: 12),
+        TextField(controller: time,
+            decoration: const InputDecoration(labelText: 'Time')),
+      ],
+    );
+    final secondGroup = Column(
+      children: [
+        TextField(controller: place,
+            decoration: const InputDecoration(labelText: 'Place')),
+        const SizedBox(height: 12),
+        TextField(controller: note, maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Note')),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit appointment')),
+      body: LayoutPage(
+        content: (context, wide) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: firstGroup),
+                  const SizedBox(width: 16),
+                  Expanded(child: secondGroup),
+                ],
+              )
+            else ...[
+              firstGroup,
+              const SizedBox(height: 16),
+              secondGroup,
+            ],
+            const SizedBox(height: 20),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Layout preview: no changes saved'),
+                  ),
+                ),
+                child: const Text('Save'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

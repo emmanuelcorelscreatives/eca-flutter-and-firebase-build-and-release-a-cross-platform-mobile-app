@@ -1,0 +1,24 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 23: Storage
+Resource: storage.rules
+Purpose: Storage rule for the single optional text attachment used in the lesson. Integrate this match into an existing ruleset rather than removing unrelated protected paths; review other matching rules for broader grants.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /appointments/{appointmentId}/attachments/notes.txt {
+      function owns(appointmentId) {
+        return request.auth != null
+          && firestore.exists(/databases/(default)/documents/appointments/$(appointmentId))
+          && firestore.get(/databases/(default)/documents/appointments/$(appointmentId)).data.ownerUid == request.auth.uid;
+      }
+
+      allow get: if owns(appointmentId);
+      allow create: if owns(appointmentId)
+        && request.resource.size > 0
+        && request.resource.size <= 256 * 1024
+        && request.resource.contentType == 'text/plain';
+    }
+  }
+}
+
+
+Verified course plan date: 2026-11-04

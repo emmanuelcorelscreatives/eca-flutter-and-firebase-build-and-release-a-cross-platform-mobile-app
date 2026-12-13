@@ -1,0 +1,77 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 32: Permission requests
+Resource: Permission simulation preview
+Purpose: Runs both card outcomes without claiming to change device permission.
+
+Save as lib/permission_preview.dart. From the project root, run flutter run lib/permission_preview.dart.
+
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+
+import 'appointment_permission_card.dart';
+
+void main() => runApp(const PermissionPreview());
+
+enum SimulatedChoice { allow, deny }
+
+class PermissionPreview extends StatefulWidget {
+  const PermissionPreview({super.key});
+
+  @override
+  State<PermissionPreview> createState() => _PermissionPreviewState();
+}
+
+class _PermissionPreviewState extends State<PermissionPreview> {
+  SimulatedChoice _choice = SimulatedChoice.allow;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Appointment permission · simulation'),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const ListTile(
+              title: Text('Service visit'),
+              subtitle: Text('Appointment detail preview'),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () => setState(
+                    () => _choice = SimulatedChoice.allow,
+                  ),
+                  child: const Text('Simulate allow'),
+                ),
+                OutlinedButton(
+                  onPressed: () => setState(
+                    () => _choice = SimulatedChoice.deny,
+                  ),
+                  child: const Text('Simulate deny'),
+                ),
+              ],
+            ),
+            AppointmentPermissionCard(
+              key: ValueKey(_choice),
+              request: () async {
+                await Future<void>.delayed(
+                  const Duration(milliseconds: 500),
+                );
+                return _choice == SimulatedChoice.allow
+                    ? AuthorizationStatus.authorized
+                    : AuthorizationStatus.denied;
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Changing the simulated choice resets the card because its key changes. To reset the same choice, select the other choice and then select the first one again.
+
+Verified course plan date: 2026-11-04

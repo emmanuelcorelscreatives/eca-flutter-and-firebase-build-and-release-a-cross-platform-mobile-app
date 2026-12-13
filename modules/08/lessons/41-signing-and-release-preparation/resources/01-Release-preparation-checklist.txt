@@ -1,0 +1,62 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 41: Signing and release preparation
+Resource: Release preparation checklist
+Purpose: Record the packaging and signing status of each target platform without implying that an unavailable platform was built.
+
+# Release preparation
+
+App name: Service Appointments
+Application identifier: app.serviceappointments.mobile
+Version: 1.0.0+1
+
+## Android
+
+- [ ] "pubspec.yaml" contains "version: 1.0.0+1".
+- [ ] "android/app/build.gradle.kts" contains "namespace = \"app.serviceappointments.mobile\"".
+- [ ] "android/app/build.gradle.kts" contains "applicationId = \"app.serviceappointments.mobile\"".
+- [ ] "versionCode" reads from "flutter.versionCode".
+- [ ] "versionName" reads from "flutter.versionName".
+- [ ] "MainActivity.kt" is under the matching package directory.
+- [ ] "MainActivity.kt" begins with "package app.serviceappointments.mobile".
+- [ ] "android/app/src/main/AndroidManifest.xml" uses "android:label=\"Service Appointments\"".
+- [ ] The main manifest contains "android.permission.INTERNET".
+- [ ] Required launcher icons are present.
+- [ ] The upload keystore is outside the repository.
+- [ ] "android/key.properties" exists locally and is not committed.
+- [ ] The root ".gitignore" excludes "android/key.properties", "*.jks", and "*.keystore".
+- [ ] The release build type uses "signingConfigs.getByName(\"release\")".
+- [ ] The release build type does not use the debug signing configuration.
+- [ ] "flutter build appbundle --release" completes successfully.
+- [ ] The generated ".aab" filename is recorded exactly.
+- [ ] "jarsigner -verify" reports a valid archive signature.
+- [ ] Store upload remains recorded separately from build completion.
+
+Android artifact: <actual .aab path>
+Android build status: <pending|complete>
+Android store upload: not performed
+
+## iOS
+
+- [ ] An authorized Mac is available.
+- [ ] Xcode is installed and accepted by "flutter doctor -v".
+- [ ] Apple Developer Program access is available.
+- [ ] App Store Connect access is available.
+- [ ] "app.serviceappointments.mobile" is registered with Apple.
+- [ ] An App Store Connect app record exists.
+- [ ] "ios/Runner.xcworkspace" opens successfully.
+- [ ] The Runner Display Name is "Service Appointments".
+- [ ] The Runner Bundle Identifier is "app.serviceappointments.mobile".
+- [ ] The authorized signing Team is selected.
+- [ ] "Automatically manage signing" is enabled unless an approved manual process is used.
+- [ ] The deployment target is iOS 13 or higher and satisfies every plugin requirement.
+- [ ] Final icons are present in "Runner/Assets.xcassets".
+- [ ] Distribution signing assets are available to Xcode.
+- [ ] "flutter build ipa --release" completes on the authorized Mac.
+- [ ] The actual archive and package paths are recorded only after creation.
+
+iOS archive: <actual path or not built>
+iOS package: <actual path or not built>
+iOS build status: not built on this workstation
+Remaining access owner: <name or team>
+
+
+Verified course plan date: 2026-11-04

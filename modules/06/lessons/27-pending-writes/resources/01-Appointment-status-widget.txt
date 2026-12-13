@@ -1,0 +1,113 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 27: Pending writes
+Resource: Appointment status widget
+Purpose: A drop-in example of document-level status, write-failure feedback, and debug-only Firestore network controls for an existing appointment document.
+
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+String appointmentStatus(SnapshotMetadata metadata) {
+  if (metadata.hasPendingWrites) return 'Waiting to sync';
+  if (metadata.isFromCache) return 'On this device';
+  return 'Confirmed by server';
+}
+
+class AppointmentSyncCard extends StatefulWidget {
+  const AppointmentSyncCard({
+    super.key,
+    required this.appointmentRef,
+  });
+
+  final DocumentReference<Map<String, dynamic>> appointmentRef;
+
+  @override
+  State<AppointmentSyncCard> createState() => _AppointmentSyncCardState();
+}
+
+class _AppointmentSyncCardState extends State<AppointmentSyncCard> {
+  String? _writeError;
+  String? _demoError;
+
+  Future<void> _saveNote() async {
+    setState(() => _writeError = null);
+    try {
+      await widget.appointmentRef.update({
+        'note': 'Arrive at side entrance',
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _writeError = "Change wasn't saved. Please try again.";
+      });
+    }
+  }
+
+  Future<void> _changeNetwork(bool online) async {
+    setState(() => _demoError = null);
+    try {
+      final firestore = widget.appointmentRef.firestore;
+      if (online) {
+        await firestore.enableNetwork();
+      } else {
+        await firestore.disableNetwork();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _demoError = 'Could not change test connection.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: widget.appointmentRef.snapshots(
+        includeMetadataChanges: true,
+      ),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('Could not load appointment.');
+        }
+        if (!snapshot.hasData) {
+          return const Text('Loading appointment.');
+        }
+
+        final document = snapshot.requireData;
+        if (!document.exists) {
+          return const Text('Appointment unavailable.');
+        }
+
+        final note = document.data()?['note'];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(note is String ? note : 'No note'),
+            const SizedBox(height: 8),
+            Text(_writeError ?? appointmentStatus(document.metadata)),
+            if (_demoError != null) Text(_demoError!),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => unawaited(_saveNote()),
+              child: const Text('Save'),
+            ),
+            if (kDebugMode) ...[
+              TextButton(
+                onPressed: () => unawaited(_changeNetwork(false)),
+                child: const Text('Pause Firestore'),
+              ),
+              TextButton(
+                onPressed: () => unawaited(_changeNetwork(true)),
+                child: const Text('Resume Firestore'),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+Use an existing appointmentRef from the signed-in user's authorized appointment screen. This fixed note value is for the demonstration; an existing validated edit form can pass its note value to _saveNote instead. The control buttons appear only in debug mode.
+
+Verified course plan date: 2026-11-04

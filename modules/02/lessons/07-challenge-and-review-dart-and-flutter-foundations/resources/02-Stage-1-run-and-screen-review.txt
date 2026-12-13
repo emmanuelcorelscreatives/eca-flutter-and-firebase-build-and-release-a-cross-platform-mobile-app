@@ -1,0 +1,41 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 7: Challenge and review: Dart and Flutter foundations
+Resource: Stage 1 run and screen review
+Purpose: Record the configuration, fixtures, expected behavior, actual observations, and any setup limitation without treating an unobserved result as a pass.
+
+Project folder: ____________________
+Flutter version reported by flutter --version: ____________________
+Device identifier reported by flutter devices: ____________________
+Entry file: lib/main.dart
+Package command: flutter pub get
+Run command used: ____________________
+Analysis command and actual outcome: ____________________
+
+POPULATED CHECK
+Fixture: Sink repair; Boiler inspection
+Expected: Appointments heading and both fixture rows; no empty message.
+Observed heading: ____________________
+Observed rows: ____________________
+Observed empty message: ____________________
+Result based on observation: ____________________
+
+EMPTY CHECK BEFORE SCREEN CORRECTION
+Fixture: const List<Appointment> stageAppointments = <Appointment>[];
+Expected: Appointments heading and a clear empty-state message; no rows.
+Observed heading: ____________________
+Observed body: ____________________
+Observed rows: ____________________
+Difference from expected: ____________________
+
+EMPTY CHECK AFTER SCREEN CORRECTION
+Fixture: const List<Appointment> stageAppointments = <Appointment>[];
+Expected: Appointments heading, No appointments yet. message, no rows.
+Observed heading: ____________________
+Observed message: ____________________
+Observed rows: ____________________
+Result based on observation: ____________________
+
+Final saved fixture: ____________________
+Remaining setup limitation, if any: ____________________
+Date and target of observed run: ____________________
+
+Verified course plan date: 2026-11-04

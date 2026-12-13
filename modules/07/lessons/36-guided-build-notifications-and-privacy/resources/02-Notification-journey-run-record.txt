@@ -1,0 +1,20 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 36: Guided build: Notifications and privacy
+Resource: Notification journey run record
+Purpose: Keep observed device behavior distinct from the in-app simulation.
+
+Test account identifier (test-only): ______
+Target device or emulator and operating-system version: ______
+App preference before test: ______
+App preference after switch-on: ______
+Device authorization status displayed by the app: ______
+Did the operating system present a permission prompt during this run? ______
+With preference off, did a simulated preview appear? ______
+With preference on, did a simulated preview appear? ______
+If a preview appeared, did it show only the generic message? ______
+Route reached after Open simulated message, if available: ______
+After switching preference off, did the preview disappear? ______
+Could the account still use the appointment list? ______
+Observed remote push delivery in this exercise: not tested. In-app card, if shown: simulated; no push sent.
+
+
+Verified course plan date: 2026-11-04

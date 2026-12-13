@@ -1,0 +1,13 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 29: Recovery
+Resource: Interrupted edit recovery worksheet
+Purpose: Apply the lesson's recovery decisions to an appointment edit and record the evidence for each outcome.
+
+Sample: Appointment A-104; saved time 2:00 PM at revision 7; proposed time 2:30 PM. Give the proposal a unique attempt ID and preserve its owner ID, appointment ID, base revision, and proposed value before sending it.
+
+On reconnection, check the attempt's server receipt and the appointment in one transaction. Read both before writing. If the receipt exists, record RETAINED: that attempt committed; refresh the appointment separately to learn its current value. If the receipt is absent and the appointment is missing, record REVIEW: do not recreate it automatically. If the receipt is absent and the saved revision differs from the base revision, record REJECTED PROPOSAL: leave the server record unchanged and show both values. If the receipt is absent and revisions match, update the appointment revision and create the receipt atomically. A completed transaction records RETAINED. An unavailable server records UNKNOWN: retain the draft and offer Retry check.
+
+For a revised proposal, create a new attempt ID, preserve the new draft, and use the revision actually reviewed as its base. Record the new receipt and resulting appointment revision before clearing that draft. Do not put screen updates or draft deletion inside the transaction function; it may run more than once. Firestore transactions fail offline. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/transactions?utm_source=openai))
+
+Implementation checks: Firestore's offline cache can show local data before server confirmation, so cached appointment data alone does not settle an interrupted attempt. ([firebase.google.com](https://firebase.google.com/docs/firestore/manage-data/enable-offline?utm_source=openai)) A server-only document read uses `GetOptions(source: Source.server)`. ([pub.dev](https://pub.dev/documentation/cloud_firestore/latest/cloud_firestore/GetOptions-class.html?utm_source=openai)) The Dart Firestore transaction supports document reads and writes, including `get`, `update`, and `set`. ([pub.dev](https://pub.dev/documentation/cloud_firestore/latest/cloud_firestore/Transaction-class.html)) `flutter_secure_storage` provides `write`, `read`, and `delete` operations for a locally retained draft. ([pub.dev](https://pub.dev/documentation/flutter_secure_storage/latest/flutter_secure_storage/FlutterSecureStorage-class.html))
+
+Verified course plan date: 2026-11-04

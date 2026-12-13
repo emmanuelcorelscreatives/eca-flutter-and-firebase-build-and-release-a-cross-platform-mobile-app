@@ -1,0 +1,143 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 3: Widgets and composition
+Resource: appointment_widget_demo.txt
+Purpose: Complete Flutter example for comparing reusable appointment rows with a separate empty-list component.
+
+Replace lib/main.dart in a prepared Flutter project with the following code. To compare the two bodies, change showEmptyExample from false to true and hot restart the running example. Restore false for the three-appointment view.
+
+import 'package:flutter/material.dart';
+
+const showEmptyExample = false;
+
+class AppointmentDisplay {
+  const AppointmentDisplay({
+    required this.title,
+    required this.when,
+    required this.place,
+    required this.status,
+  });
+
+  final String title;
+  final String when;
+  final String place;
+  final String status;
+}
+
+const sampleAppointments = <AppointmentDisplay>[
+  AppointmentDisplay(
+    title: 'Boiler service',
+    when: 'Tue, 10:30 AM',
+    place: 'Home visit',
+    status: 'Booked',
+  ),
+  AppointmentDisplay(
+    title: 'Window repair',
+    when: 'Thu, 2:00 PM',
+    place: 'Office visit',
+    status: 'Requested',
+  ),
+  AppointmentDisplay(
+    title: 'Air filter change',
+    when: 'Fri, 9:15 AM',
+    place: 'Home visit',
+    status: 'Booked',
+  ),
+];
+
+void main() => runApp(const AppointmentDemo());
+
+class AppointmentDemo extends StatelessWidget {
+  const AppointmentDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: AppointmentListScreen(
+        appointments: showEmptyExample
+            ? const <AppointmentDisplay>[]
+            : sampleAppointments,
+      ),
+    );
+  }
+}
+
+class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({
+    super.key,
+    required this.appointments,
+  });
+
+  final List<AppointmentDisplay> appointments;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appointments')),
+      body: appointments.isEmpty
+          ? const EmptyAppointments()
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: appointments.length,
+              separatorBuilder: (context, index) =>
+                  const SizedBox(height: 8),
+              itemBuilder: (context, index) => AppointmentRow(
+                appointment: appointments[index],
+              ),
+            ),
+    );
+  }
+}
+
+class AppointmentRow extends StatelessWidget {
+  const AppointmentRow({
+    super.key,
+    required this.appointment,
+  });
+
+  final AppointmentDisplay appointment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(Icons.event_note_outlined),
+        title: Text(
+          appointment.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          '${appointment.when}\n${appointment.place}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        isThreeLine: true,
+        trailing: Text(appointment.status),
+      ),
+    );
+  }
+}
+
+class EmptyAppointments extends StatelessWidget {
+  const EmptyAppointments({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.event_busy_outlined, size: 48),
+            SizedBox(height: 12),
+            Text('No appointments yet.', textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+Verified course plan date: 2026-11-04

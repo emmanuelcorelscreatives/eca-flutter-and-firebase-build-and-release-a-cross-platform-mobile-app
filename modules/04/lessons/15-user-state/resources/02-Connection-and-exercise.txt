@@ -1,0 +1,7 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 15: User state
+Resource: Connection and exercise
+Purpose: Adapt the gate to the existing app and check its visible identity states.
+
+In the existing app entry point, import auth_gate.dart and set MaterialApp home to AuthGate(signedInBuilder: (user) => your existing appointment-list widget, signedOutBuilder: () => your existing sign-in widget). Pass user.uid if your list constructor requires it. Replace those descriptive widget references with the actual constructors in your project. Keep private detail and edit navigation inside the signed-in Navigator; keep recovery navigation inside the public Navigator. Keep Firebase initialization and the previous lesson's sign-in and sign-out calls. Run with flutter run on an available target. Check signed-out launch, signed-in launch, sign-in, sign-out from a private page, and return from the background. For an invalidated-account exercise, disable only a disposable test account under Firebase console Authentication > Users, then return to the app and observe its recheck.
+
+Verified course plan date: 2026-11-04

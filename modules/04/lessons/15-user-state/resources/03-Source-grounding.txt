@@ -1,0 +1,7 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 15: User state
+Resource: Source grounding
+Purpose: Backstage verification for the Firebase and Flutter behaviors used in the lesson.
+
+Firebase documents the initial and subsequent authStateChanges events, and the need to call reload to detect a remotely disabled or deleted user. ([firebase.google.com](https://firebase.google.com/docs/auth/flutter/start?utm_source=openai)) Firebase documents that currentUser can be null before authentication finishes initializing. ([firebase.google.com](https://firebase.google.com/docs/auth/flutter/manage-users?hl=en&utm_source=openai)) Firebase documents short-lived ID tokens and longer-lived refresh-token sessions. ([firebase.google.com](https://firebase.google.com/docs/auth/admin/manage-sessions?utm_source=openai)) Flutter documents lifecycle observation, and Firebase documents the console's Authentication > Users location. ([api.flutter.dev](https://api.flutter.dev/flutter/dart-ui/AppLifecycleState.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

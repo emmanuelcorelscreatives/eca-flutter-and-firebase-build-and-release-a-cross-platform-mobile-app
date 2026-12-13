@@ -1,0 +1,38 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 11: Accessibility
+Resource: Interaction accessibility review checklist
+Purpose: Use this checklist when reviewing the sign-in, list, detail, and edit screens.
+
+MEANINGFUL LABELS
+[ ] Every text field has a persistent label that identifies the expected value.
+[ ] Standard text buttons keep clear visible action text.
+[ ] Every icon-only control has a tooltip that describes its action rather than its appearance.
+[ ] Every custom tappable appointment card exposes a meaningful label, button role, and activation action.
+[ ] Combined custom semantics exclude redundant child semantics when needed.
+[ ] Semantic labels use the same customer, service, date, time, and status values shown visually.
+[ ] Labels exclude internal identifiers and implementation details.
+
+PREDICTABLE FOCUS
+[ ] Tab follows the visible task order.
+[ ] Shift+Tab reverses the same order without skipping required controls.
+[ ] Responsive layouts preserve a sensible traversal sequence.
+[ ] OrderedTraversalPolicy is limited to the form or section that needs explicit ordering.
+[ ] FocusNode objects are created outside build and disposed with their owning screen.
+[ ] The first edit field receives focus only because the user deliberately opened the editing task.
+[ ] Closing or saving the edit screen returns focus to the Edit appointment control.
+[ ] Standard controls retain a visible keyboard-focus indicator.
+
+USABLE TARGETS
+[ ] Important shared mobile controls have an interaction area of at least 48 by 48 logical pixels.
+[ ] Small icons sit inside larger button targets rather than becoming visually oversized.
+[ ] Appointment-card InkWell regions cover the complete visible cards.
+[ ] No required control uses tight constraints or a shrink-wrapped target that makes activation difficult.
+[ ] Flutter Inspector confirms actual target dimensions rather than relying on visual estimates.
+
+MANUAL JOURNEY CHECK
+[ ] Complete the journey using direct touch.
+[ ] Complete the journey using only a keyboard.
+[ ] Complete the important actions using TalkBack on Android or VoiceOver on iOS.
+[ ] Confirm that touch, keyboard, and screen-reader activation reach the same callbacks.
+[ ] Set showSemanticsDebugger back to false after inspection.
+
+Verified course plan date: 2026-11-04

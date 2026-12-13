@@ -1,0 +1,81 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 31: Challenge and review: Offline behavior and synchronization
+Resource: stage5_status_review.txt
+Purpose: Record the changed-timing scenario, expected and observed states, reviewer interpretations, and any correction.
+
+STAGE 5 — OFFLINE STATUS CHALLENGE
+
+Test account: ____________________
+First client and platform: ____________________
+Second client and platform: ____________________
+Synthetic appointment identifier: ____________________
+Field being edited: ____________________
+Starting value, checked while connected: ____________________
+First-client attempted value: ____________________
+Second-client competing value: ____________________
+Existing conflict policy: ____________________
+
+Timing variation:
+1. First client opens the appointment while connected.
+2. First client disconnects BEFORE reopening the appointment detail.
+3. First client reopens the cached appointment without editing.
+4. First client submits its edit while disconnected.
+5. Second client submits a competing change to the same field.
+6. First client reconnects WITHOUT leaving the detail screen.
+Disconnect action/time: ____________________
+Reconnect action/time: ____________________
+
+PAUSE A — reopened cached appointment, no edit submitted
+Expected classification if the cached record appears: local copy.
+Expected metadata: hasPendingWrites=false; isFromCache=true.
+Actual appointment value: ____________________
+Actual visible status: ____________________
+Observed hasPendingWrites: ______  Observed isFromCache: ______
+Reviewer’s unprompted interpretation: ____________________
+Match between interpretation and observed state? ______
+If no cached record appeared, describe the actual state: ____________________
+
+PAUSE B — first client submitted an edit while disconnected
+Expected classification: pending edit.
+Expected metadata: hasPendingWrites=true; isFromCache may also be true.
+Actual appointment value: ____________________
+Actual visible status: ____________________
+Observed hasPendingWrites: ______  Observed isFromCache: ______
+Reviewer’s unprompted interpretation: ____________________
+Is the status still understandable after returning from the edit form? ______
+
+PAUSE C — second client has made the competing change; first remains disconnected
+Expected first-client classification: pending edit until its write outcome is known.
+Actual first-client value and status: ____________________
+Reviewer’s unprompted interpretation: ____________________
+
+PAUSE D — first client reconnects while detail remains open
+Statuses actually observed, in order: ____________________
+Metadata at each observed status: ____________________
+Reviewer’s interpretation at each observed status: ____________________
+If an intermediate transition was too brief to observe, write 'not observed': ____________________
+
+PAUSE E — settled first-client view
+Expected server-backed classification ONLY when hasPendingWrites=false and isFromCache=false.
+Actual displayed field value: ____________________
+Actual visible status or error/conflict state: ____________________
+Observed hasPendingWrites: ______  Observed isFromCache: ______
+Did the first-client attempted value remain the server value? ______
+If not, where can the user find the attempted value and outcome? ____________________
+Reviewer’s explanation of the displayed value and edit outcome: ____________________
+
+SECOND TIMING CHECK — cached read with no outstanding edit
+Actual status: ____________________
+Observed hasPendingWrites: ______  Observed isFromCache: ______
+Reviewer’s interpretation: ____________________
+
+CORRECTION, IF NEEDED
+Old label or behavior: ____________________
+New label or behavior: ____________________
+Specific mistaken interpretation or silent-loss path corrected: ____________________
+Retest under the same conditions: ____________________
+Reviewer’s interpretation after correction: ____________________
+
+Final result: Can the reviewer distinguish local copy, pending edit, and server-backed copy without explanation? ______
+Remaining discrepancy and reproduction steps: ____________________
+
+Verified course plan date: 2026-11-04

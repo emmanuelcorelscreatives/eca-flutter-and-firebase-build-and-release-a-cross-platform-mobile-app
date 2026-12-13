@@ -1,0 +1,8 @@
+{
+  "classification": "training_fixture",
+  "source_commit": "db4afe12f0a2358d54a23a01556080531ccaef29",
+  "scope": "in_memory_simulation",
+  "id": "offline_conflict",
+  "expected": "Proposal base 1 retained; remote revision 2; explicit reviewed save revision 3",
+  "observed": "Proposal base 1 retained; remote revision 2; explicit reviewed save revision 3"
+}

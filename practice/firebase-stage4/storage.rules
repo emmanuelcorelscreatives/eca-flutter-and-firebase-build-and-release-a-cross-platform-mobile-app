@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /appointments/{appointmentId}/photo.jpg {
+      function ownsAppointment() {
+        return request.auth != null
+          && firestore.get(
+            /databases/(default)/documents/appointments/$(appointmentId)
+          ).data.ownerUid == request.auth.uid;
+      }
+      allow get: if ownsAppointment();
+      allow list: if false;
+      allow create: if ownsAppointment()
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow update, delete: if false;
+    }
+  }
+}

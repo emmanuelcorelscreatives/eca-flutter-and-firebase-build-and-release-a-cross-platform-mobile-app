@@ -1,0 +1,44 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 43: Challenge and review: Testing and release builds
+Resource: Release-package review worksheet
+Purpose: Record a traceable decision for each real platform candidate.
+
+Candidate and artifact
+Platform:
+Candidate filename and location:
+Artifact SHA-256, calculated from that exact file:
+Fingerprint of delivered copy, if applicable:
+Packaged application identifier and version:
+
+Build-time record
+Build identifier and result:
+Source commit:
+Working-tree or other source differences, if any:
+Dependency and configuration inputs relevant to this candidate:
+Build options and target:
+
+Test evidence
+Test run identifier and result:
+Source commit and app version tested:
+Configuration tested:
+Platform and device or emulator:
+Check 1 — expected / observed / pass, fail, or skipped:
+Check 2 — expected / observed / pass, fail, or skipped:
+Was the exact release package installed and checked? Record observation or 'not performed':
+
+Decision
+Do source, version, and configuration match the intended candidate? Explain any difference:
+Does the recorded fingerprint identify the candidate being handed off?
+Android status — accepted or held; reason and action needed:
+iOS status — built and tested, readiness only, or not built or tested; evidence and remaining work:
+Reviewer and review date:
+
+Useful checks from a Linux project terminal:
+git status --porcelain
+git rev-parse HEAD
+grep '^version:' pubspec.yaml
+ls -lh build/app/outputs/flutter-apk/app-release.apk
+sha256sum build/app/outputs/flutter-apk/app-release.apk
+
+Use the actual output path when reviewing an App Bundle or split APK. Current checkout commands do not replace a build-time provenance record. Never fill a result field from an expected outcome.
+
+Verified course plan date: 2026-11-04

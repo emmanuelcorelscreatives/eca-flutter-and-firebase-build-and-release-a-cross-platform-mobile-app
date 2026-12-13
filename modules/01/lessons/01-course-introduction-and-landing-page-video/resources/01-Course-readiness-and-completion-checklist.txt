@@ -1,0 +1,43 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 1: Course Introduction and Landing-Page Video
+Resource: Course readiness and completion checklist
+Purpose: Help you confirm the recommended starting skills, understand the eight stage milestones, and recognize the course completion boundary.
+
+COURSE READINESS
+
+[ ] I recognize basic programming ideas such as variables, functions, conditions, and lists.
+[ ] I can create and locate folders on my computer.
+[ ] I can edit and save a text file.
+[ ] I can open a terminal and run a supplied command.
+[ ] I have a computer suitable for installing Flutter development tools.
+[ ] I have internet access for tool downloads and cloud services.
+[ ] I can use an Android device or emulator for testing.
+[ ] I have recorded whether macOS, Xcode, and an iOS test device are available to me.
+
+EIGHT-STAGE COURSE MAP
+
+[ ] Stage 1 — Foundations: Produce a runnable app shell and appointment list, then verify a reproducible run and an empty-data response.
+[ ] Stage 2 — Navigation and state: Produce the sign-in-to-edit journey, then verify navigation and state after returning from editing.
+[ ] Stage 3 — Identity and access: Connect test accounts and owner-based protection, then prove that one test user cannot access another user’s private records.
+[ ] Stage 4 — Cloud data and validation: Save and edit protected appointments with controlled optional attachments, then verify rejection of invalid records and unauthorized uploads.
+[ ] Stage 5 — Offline synchronization: Exercise offline edits and a conflicting remote update, then verify visible local, pending, and server-confirmed states.
+[ ] Stage 6 — Notifications and privacy: Exercise a controlled notification flow, then verify core use after denial and prevent private data exposure in previews.
+[ ] Stage 7 — Testing and release builds: Produce a tested Android release build and either an iOS build or an accurate readiness record, then trace the package to a tested version.
+[ ] Stage 8 — Capstone rollout package: Assemble the app, evidence, support notes, and rollout materials, then verify that another person can reproduce the core journey and judge each target platform.
+
+COMPLETION PACKAGE
+
+[ ] One internally consistent app project.
+[ ] Reproducible test evidence for the important user journeys.
+[ ] A tested Android release build.
+[ ] A tested iOS build when suitable Apple tooling is available, or an accurate iOS readiness record when it is not.
+[ ] Privacy and support notes that match the implemented app.
+[ ] Staged rollout checks and monitoring signals.
+[ ] Stop criteria and a failed-release recovery plan.
+[ ] A clear distinction between directly tested behavior and platform-dependent work that remains unverified.
+
+COURSE BOUNDARY
+
+[ ] The tested build and release-readiness package satisfy the course completion boundary.
+[ ] Public store listing, submission, review, approval, and publication are optional.
+
+Verified course plan date: 2026-11-04

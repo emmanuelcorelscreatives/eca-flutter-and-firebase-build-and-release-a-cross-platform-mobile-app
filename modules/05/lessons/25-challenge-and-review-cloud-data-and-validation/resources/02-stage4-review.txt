@@ -1,0 +1,49 @@
+Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 25: Challenge and review: Cloud data and validation
+Resource: stage4-review.txt
+Purpose: Retain fixtures, observed app feedback, backend outcomes, and the correction record without sensitive account material.
+
+Stage 4 review — fill observed outcomes only
+
+Project/test environment:
+Rule-file revision or commit:
+Firestore rule file:
+Storage rule file:
+Actual appointment document path:
+Actual attachment object path:
+Test identities: owner alice; non-owner bob (replace with your synthetic IDs)
+
+Fixture A — valid appointment:
+Required fields and harmless values:
+Expected: owner create allowed
+Actual result:
+
+Fixture B — invalid appointment:
+Same values as A except title is empty; use a distinct document ID.
+Expected: rule denial; document absent
+Actual rule result:
+Actual document check:
+App action and visible form feedback:
+
+Fixture C — authorized attachment:
+Owner, appointment ID, small allowed file, content type, and size:
+Expected: owner upload allowed
+Actual result:
+
+Fixture D — unauthorized attachment:
+Same exact appointments/appt-1/photo.jpg path, upload attempted as bob before the owner control upload.
+Expected: rule denial; foreign upload does not create an object. The later owner control upload is allowed.
+Actual rule result:
+Actual exact-object owner read check (directory listing is denied):
+App action and visible failure feedback:
+
+Command run:
+npx firebase emulators:exec --only firestore,storage --project demo-stage4-review "node tests/stage4-rules.cjs"
+
+Gap found, if any:
+Smallest validation, rule, or feedback change:
+Rerun results for all four fixtures:
+Record location for test output or screenshots:
+
+Do not store passwords, tokens, customer records, or private attachment contents here.
+
+Verified course plan date: 2026-11-04
