@@ -7,9 +7,9 @@ FILE: android/key.properties.example
 storePassword=REPLACE_WITH_LOCAL_SECRET
 keyPassword=REPLACE_WITH_LOCAL_SECRET
 keyAlias=upload
-storeFile=C:\\Users\\EmmanuelCorels\\.android\\service-appointments-upload.jks
+storeFile=/ABSOLUTE_PRIVATE_DIRECTORY/service-appointments-upload.jks
 
-Create a separate local file named "android/key.properties" with the secured real values. Do not commit the real file.
+The example path is a non-secret placeholder; use the actual absolute private path only in the local file. Do not use $HOME or ~ as literal values. In a separately authorized signing workspace, create a separate local file named "android/key.properties" with the secured real values. Do not commit the real file.
 
 ROOT .gitignore ENTRIES
 

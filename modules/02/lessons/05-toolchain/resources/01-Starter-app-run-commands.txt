@@ -1,34 +1,31 @@
 Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 5: Toolchain
 Resource: Starter-app run commands
-Purpose: Repeat the Windows and Android demonstration using a device ID obtained from the local machine.
+Purpose: Repeat the Ubuntu Android starter journey on an observed target; keep iOS requirements separate.
 
-In a new PowerShell window after adding Flutter to your user Path:
+Ubuntu Bash, prepared lab only (Windows equivalent: PowerShell with the same Flutter commands).
+
+Check command discovery and versions without changing PATH:
+command -v flutter
+command -v dart
 flutter --version
 dart --version
 flutter doctor -v
 
-After installing the Android tools, review the license prompts:
-flutter doctor --android-licenses
-flutter doctor -v
+Use the actual installed SDK bin path if needed. Stop if SDK, Android tools, licenses or target access are missing. The license command flutter doctor --android-licenses is a documentation reference only; any interactive acceptance requires the authorized lab owner. Do not install or download tools or images here.
 
-Start the Android virtual device in Android Studio Device Manager before checking connected devices:
+For a separately authorized Android run, use an already provisioned target. Check:
 flutter emulators
 flutter devices
 
-From your PowerShell home directory, create the project once:
-mkdir projects
-cd projects
+In a fresh disposable workspace, create the generated starter once:
+mkdir -p "$HOME/projects"
+cd "$HOME/projects"
 flutter create appointment_starter
 cd appointment_starter
 flutter devices
+read -r -p 'Android device ID from flutter devices: ' device_id
+[ -n "$device_id" ] && flutter run -d "$device_id"
 
-Run on the Android device you actually see in the last command's output. Replace DEVICE_ID with its displayed ID; do not type the placeholder literally:
-flutter run -d DEVICE_ID
-
-After the generated app launches, press q in that running terminal session. To check a repeat run from the same project directory:
-flutter devices
-flutter run -d DEVICE_ID
-
-Read the device ID again before repeating; it can differ between sessions. If the app does not launch, use the actual terminal error and the Android sections of flutter doctor -v to identify the blocked step.
+After a genuine launch press q in that session. Repeat the device listing, read and run commands in the same directory with the freshly observed Android ID. Record real first/second outcomes or the blocker; no desktop or browser substitution. iOS simulator/build requires macOS and Xcode, separately.
 
 Verified course plan date: 2026-11-04

@@ -9,7 +9,7 @@ Document platform-specific packaging requirements and produce an appropriately c
 ## Materials
 
 - [Release preparation checklist](resources/01-Release-preparation-checklist.txt) — Record the packaging and signing status of each target platform without implying that an unavailable platform was built.
-- [Release preparation commands](resources/02-Release-preparation-commands.txt) — Provide reproducible commands for creating protected Android signing material, building the Android bundle, checking its signature, and identifying the authorized iOS build command.
+- [Release preparation commands](resources/02-Release-preparation-commands.txt) — Document the Ubuntu Android release pathway and separate authorized macOS-only iOS requirements without claiming a build.
 - [Signing files and Gradle worksheet](resources/03-Signing-files-and-Gradle-worksheet.txt) — Supply safe templates for Android signing references and the Kotlin Gradle release configuration without containing real passwords.
 
 ## Check your understanding

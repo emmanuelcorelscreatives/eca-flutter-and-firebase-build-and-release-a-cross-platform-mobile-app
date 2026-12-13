@@ -1,60 +1,47 @@
 Flutter and Firebase: Build and Release a Cross-Platform Mobile App — Lesson 41: Signing and release preparation
 Resource: Release preparation commands
-Purpose: Provide reproducible commands for creating protected Android signing material, building the Android bundle, checking its signature, and identifying the authorized iOS build command.
+Purpose: Document the Ubuntu Android release pathway and separate authorized macOS-only iOS requirements without claiming a build.
 
-WINDOWS POWERSHELL
+ANDROID ON UBUNTU
 
-Create the private keystore directory:
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.android" | Out-Null
+Use a compatible JDK and keep the private upload keystore outside the project repository with restricted access. Reuse the existing usable upload keystore when one is available; do not generate a replacement for an existing signing identity.
 
-Create the upload keystore once:
-keytool -genkey -v -keystore "$env:USERPROFILE\.android\service-appointments-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+OPTIONAL ONE-TIME PRIVATE SIGNING PREPARATION
 
-Confirm that the keystore exists:
-Test-Path "$env:USERPROFILE\.android\service-appointments-upload.jks"
-
-Check that private signing files are not exposed by Git:
-git status --short
-
-Rebuild after changing signing configuration:
-flutter clean
-flutter pub get
-flutter build appbundle --release
-
-Find the generated bundle without assuming its filename:
-$bundle = Get-ChildItem "build/app/outputs/bundle/release/*.aab" | Select-Object -First 1
-Get-Item $bundle.FullName
-
-Verify the archive signature:
-jarsigner -verify $bundle.FullName
-
-MACOS OR LINUX ANDROID SIGNING
-
-Create the private keystore directory:
+Only if no usable upload keystore exists, prepare a private directory:
 mkdir -p "$HOME/.android"
 
-Create the upload keystore once:
+Check the intended destination before generating a key:
+test ! -e "$HOME/.android/service-appointments-upload.jks" && test ! -L "$HOME/.android/service-appointments-upload.jks"
+
+If that check is nonzero, stop: do not overwrite the file or replace a symlink. Confirm the correct existing key with the signing custodian. If the destination is absent and a new upload identity is intended, run once in your private terminal:
 keytool -genkey -v -keystore "$HOME/.android/service-appointments-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 
-Build the Android bundle:
+Read the prompts privately. Use your approved password manager and signing-owner certificate details; never put passwords on the command line, in source, chat or screenshots. Do not record the prompts, credentials, certificate identity input or keystore. Protect private-directory access and backups under your organization's policy. Stop if the destination changes before generation; do not overwrite or automatically retry. Windows uses the equivalent private directory under USERPROFILE rather than HOME.
+
+CHECK PRIVATE SIGNING REFERENCES
+
+Use the secret-free android/key.properties.example as a template. Keep real values only in the private local android/key.properties; do not commit it or any keystore. Its storeFile value must be the actual absolute path; Java Properties does not expand $HOME or ~. In the project root, git check-ignore -- android/key.properties checks the ignore rule; git ls-files -- android/key.properties checks tracking. Inspect privately for keystores or pre-existing history as well: git status alone proves neither. Never display the real properties contents. Stop on an exposed secret and follow your organization's response process.
+
+BUILD AND VERIFY THE ANDROID BUNDLE
+
+With the Android SDK, project dependencies and correct release signing configuration ready, from the same service_appointments project root run in order and stop on any failure:
 flutter clean
 flutter pub get
 flutter build appbundle --release
 
-Find generated bundles:
-find "build/app/outputs/bundle/release" -maxdepth 1 -name "*.aab" -print
+List candidates without assuming a filename:
+find build/app/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' -print
 
-AUTHORIZED MAC IOS PREPARATION
+Select the proven fresh output of that build (not the first listed file); privately set bundle to its actual path, then use:
+ls -l -- "$bundle"
+sha256sum -- "$bundle"
+jarsigner -verify -verbose -certs "$bundle"
 
-Open the Xcode workspace:
-open "ios/Runner.xcworkspace"
+Require a genuinely signed archive and compare its signer certificate against the approved upload certificate. Review warnings and record actual evidence; no store readiness follows. No upload is performed by these commands.
 
-After the Bundle Identifier, Team, signing, deployment target, icons, Apple account, and App Store Connect record are ready, build the package:
-flutter build ipa --release
+IOS — AUTHORIZED MAC ONLY
 
-Expected output directories after a genuinely successful iOS build:
-build/ios/archive
-build/ios/ipa
-
+Open ios/Runner.xcworkspace in Xcode. Confirm current toolchain/plugin minimum deployment target, bundle identifier, team and distribution assets; App Store distribution also requires appropriate Developer Program and App Store Connect access/record. flutter build ipa --release is the Mac command; build/ios/archive and build/ios/ipa are expected locations only after success. Ubuntu does not build or simulate iOS.
 
 Verified course plan date: 2026-11-04
